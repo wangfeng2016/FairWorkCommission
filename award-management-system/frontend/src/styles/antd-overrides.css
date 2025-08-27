@@ -1,0 +1,371 @@
+/* Ant Design Component Overrides */
+/* Ant Design 组件样式覆盖 */
+
+/* Layout Overrides */
+.ant-layout {
+  min-height: 100vh;
+}
+
+.ant-layout-header {
+  padding: 0 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 10;
+  position: relative;
+}
+
+.ant-layout-sider {
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.06);
+  z-index: 5;
+}
+
+.ant-layout-content {
+  padding: 24px;
+  background: #f5f5f5;
+}
+
+/* Menu Overrides */
+.ant-menu-item {
+  border-radius: 6px !important;
+  margin: 4px 8px !important;
+  width: calc(100% - 16px) !important;
+}
+
+.ant-menu-submenu {
+  border-radius: 6px !important;
+  margin: 4px 8px !important;
+  width: calc(100% - 16px) !important;
+}
+
+.ant-menu-submenu-title {
+  border-radius: 6px !important;
+}
+
+/* Card Overrides */
+.ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f0f0f0;
+}
+
+.ant-card-head {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.ant-card-body {
+  padding: 24px;
+}
+
+.ant-card-small .ant-card-head {
+  padding: 12px 16px;
+}
+
+.ant-card-small .ant-card-body {
+  padding: 16px;
+}
+
+/* Table Overrides */
+.ant-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #f5f5f5;
+}
+
+.ant-table-pagination {
+  margin: 24px 0 0 0;
+}
+
+/* Button Overrides */
+.ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.02);
+}
+
+.ant-btn-primary {
+  box-shadow: 0 2px 0 rgba(5, 145, 255, 0.1);
+}
+
+.ant-btn-primary:hover {
+  box-shadow: 0 3px 0 rgba(5, 145, 255, 0.15);
+}
+
+/* Form Overrides */
+.ant-form-item {
+  margin-bottom: 20px;
+}
+
+.ant-input,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker {
+  border-radius: 6px;
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-number:focus,
+.ant-input-number-focused,
+.ant-select-focused .ant-select-selector,
+.ant-picker:focus,
+.ant-picker-focused {
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* Modal Overrides */
+.ant-modal {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 20px 24px;
+}
+
+.ant-modal-body {
+  padding: 24px;
+}
+
+.ant-modal-footer {
+  border-top: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+/* Drawer Overrides */
+.ant-drawer-content {
+  border-radius: 8px 0 0 8px;
+}
+
+.ant-drawer-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 20px 24px;
+}
+
+.ant-drawer-body {
+  padding: 24px;
+}
+
+/* Notification Overrides */
+.ant-notification {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Message Overrides */
+.ant-message {
+  border-radius: 6px;
+}
+
+/* Tag Overrides */
+.ant-tag {
+  border-radius: 4px;
+  font-weight: 500;
+  padding: 2px 8px;
+}
+
+/* Badge Overrides */
+.ant-badge-count {
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+/* Progress Overrides */
+.ant-progress-line {
+  border-radius: 10px;
+}
+
+.ant-progress-bg {
+  border-radius: 10px;
+}
+
+/* Steps Overrides */
+.ant-steps-item-process .ant-steps-item-icon {
+  background: #1890ff;
+  border-color: #1890ff;
+}
+
+/* Timeline Overrides */
+.ant-timeline-item-head {
+  border-radius: 50%;
+}
+
+/* Tabs Overrides */
+.ant-tabs-tab {
+  border-radius: 6px 6px 0 0;
+  margin-right: 4px;
+}
+
+.ant-tabs-tab-active {
+  background: #fff;
+}
+
+/* Collapse Overrides */
+.ant-collapse {
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+}
+
+.ant-collapse-item {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.ant-collapse-item:last-child {
+  border-bottom: none;
+}
+
+.ant-collapse-header {
+  border-radius: 8px;
+  padding: 16px 24px;
+}
+
+.ant-collapse-content {
+  border-radius: 0 0 8px 8px;
+}
+
+/* Tooltip Overrides */
+.ant-tooltip {
+  border-radius: 6px;
+}
+
+.ant-tooltip-inner {
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+/* Popover Overrides */
+.ant-popover {
+  border-radius: 8px;
+}
+
+.ant-popover-inner {
+  border-radius: 8px;
+}
+
+/* Select Overrides */
+.ant-select-dropdown {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* DatePicker Overrides */
+.ant-picker-dropdown {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Upload Overrides */
+.ant-upload-drag {
+  border-radius: 8px;
+  border: 2px dashed #d9d9d9;
+}
+
+.ant-upload-drag:hover {
+  border-color: #1890ff;
+}
+
+/* Spin Overrides */
+.ant-spin-dot {
+  font-size: 24px;
+}
+
+.ant-spin-dot-item {
+  border-radius: 50%;
+}
+
+/* Result Overrides */
+.ant-result {
+  padding: 48px 32px;
+}
+
+/* Empty Overrides */
+.ant-empty {
+  margin: 32px 0;
+}
+
+/* Anchor Overrides */
+.ant-anchor {
+  padding: 16px 0;
+}
+
+.ant-anchor-link {
+  padding: 4px 0;
+}
+
+/* BackTop Overrides */
+.ant-back-top {
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Dark Theme Overrides */
+.dark .ant-layout-content {
+  background: #141414;
+}
+
+.dark .ant-card {
+  background: #1f1f1f;
+  border-color: #303030;
+}
+
+.dark .ant-table-thead > tr > th {
+  background: #262626;
+  border-color: #303030;
+}
+
+.dark .ant-table-tbody > tr:hover > td {
+  background: #262626;
+}
+
+/* Responsive Overrides */
+@media (max-width: 768px) {
+  .ant-layout-header {
+    padding: 0 16px;
+  }
+  
+  .ant-layout-content {
+    padding: 16px;
+  }
+  
+  .ant-card-body {
+    padding: 16px;
+  }
+  
+  .ant-modal {
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+  }
+  
+  .ant-drawer-content {
+    border-radius: 0;
+  }
+}
+
+/* Custom Utility Classes */
+.ant-card-hoverable {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.ant-card-hoverable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.ant-table-striped .ant-table-tbody > tr:nth-child(odd) > td {
+  background: #fafafa;
+}
+
+.dark .ant-table-striped .ant-table-tbody > tr:nth-child(odd) > td {
+  background: #262626;
+}
