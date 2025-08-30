@@ -8,9 +8,9 @@ import { PDFParsingError } from '../utils/errorHandlers';
 
 export class EnhancedParsingPreviewController {
   /**
-   * 基于现有文档创建增强版解析会话
+   * 获取或创建增强版解析会话
    */
-  async createSessionFromDocument(req: Request, res: Response): Promise<void> {
+  async getOrCreateParsingSession(req: Request, res: Response): Promise<void> {
     try {
       const { documentId } = req.params;
       
@@ -22,20 +22,20 @@ export class EnhancedParsingPreviewController {
         return;
       }
 
-      const sessionToken = await enhancedParsingPreviewService.createSessionFromDocument(parseInt(documentId));
+      const sessionToken = await enhancedParsingPreviewService.getOrCreateParsingSession(parseInt(documentId));
       
       res.status(201).json({
         success: true,
         data: {
           sessionToken,
-          message: 'Enhanced parsing session created successfully'
+          message: 'Enhanced parsing session ready'
         }
       });
     } catch (error) {
-      logger.error('创建增强版解析会话失败:', error);
+      logger.error('获取或创建增强版解析会话失败:', error);
       res.status(500).json({
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create enhanced parsing session'
+        error: error instanceof Error ? error.message : 'Failed to get or create enhanced parsing session'
       });
     }
   }
@@ -46,17 +46,17 @@ export class EnhancedParsingPreviewController {
    */
   async createSession(req: Request, res: Response): Promise<void> {
     try {
-      const { documentId, filePath } = req.body;
+      const { documentId, parsingResult } = req.body;
       
-      if (!documentId || !filePath) {
+      if (!documentId || !parsingResult) {
         res.status(400).json({
           success: false,
-          error: 'Document ID and file path are required'
+          error: 'Document ID and parsing result are required'
         });
         return;
       }
       
-      const result = await enhancedParsingPreviewService.createParsingSession(documentId, filePath);
+      const result = await enhancedParsingPreviewService.createParsingSession(parsingResult, documentId);
       
       res.json({
         success: true,
@@ -88,6 +88,8 @@ export class EnhancedParsingPreviewController {
     try {
       const { sessionToken } = req.params;
       
+      logger.info(`Getting session for token: ${sessionToken}`);
+      
       if (!sessionToken) {
         res.status(400).json({
           success: false,
@@ -98,13 +100,15 @@ export class EnhancedParsingPreviewController {
       
       const result = await enhancedParsingPreviewService.getParsingSession(sessionToken);
       
+      logger.info(`Session found successfully for token: ${sessionToken}`);
+      
       res.json({
         success: true,
         data: result
       });
       
     } catch (error) {
-      logger.error('Failed to get enhanced parsing session:', error);
+      logger.error(`Failed to get enhanced parsing session for token ${req.params.sessionToken}:`, error);
       
       if (error instanceof PDFParsingError) {
         res.status(404).json({
@@ -137,17 +141,17 @@ export class EnhancedParsingPreviewController {
         return;
       }
       
-      if (!['award', 'classification', 'rule'].includes(itemType)) {
+      if (!['award', 'classification'].includes(itemType)) {
         res.status(400).json({
           success: false,
-          error: 'Invalid item type. Must be award, classification, or rule'
+          error: 'Invalid item type. Must be award or classification'
         });
         return;
       }
       
       await enhancedParsingPreviewService.updatePendingItem(
         sessionToken,
-        itemType as 'award' | 'classification' | 'rule',
+        itemType as 'award' | 'classification',
         parseInt(itemId),
         updates
       );
@@ -208,10 +212,10 @@ export class EnhancedParsingPreviewController {
         return;
       }
       
-      if (!['award', 'classification', 'rule'].includes(operation.itemType)) {
+      if (!['award', 'classification'].includes(operation.itemType)) {
         res.status(400).json({
           success: false,
-          error: 'Invalid item type. Must be award, classification, or rule'
+          error: 'Invalid item type. Must be award or classification'
         });
         return;
       }
@@ -297,12 +301,10 @@ export class EnhancedParsingPreviewController {
         return;
       }
       
-      const result = await enhancedParsingPreviewService.cancelParsingSession(sessionToken);
-      
-      res.json({
-        success: true,
-        data: result,
-        message: 'Enhanced parsing session cancelled successfully'
+      // TODO: 实现 cancelParsingSession 方法
+      res.status(501).json({
+        success: false,
+        error: 'Cancel session functionality not yet implemented'
       });
       
     } catch (error) {
@@ -339,6 +341,14 @@ export class EnhancedParsingPreviewController {
       }
       
       const result = await enhancedParsingPreviewService.getSessionByDocumentId(parseInt(documentId));
+      
+      if (!result) {
+        res.status(404).json({
+          success: false,
+          error: 'No parsing session found for this document'
+        });
+        return;
+      }
       
       res.json({
         success: true,
@@ -383,57 +393,46 @@ export class EnhancedParsingPreviewController {
       // 计算增强版统计信息（支持层次化结构）
       const stats = {
         total: {
-          awards: session.awards.length,
-          classifications: session.classifications.length,
-          rules: session.rules.length
+          awards: session.award ? 1 : 0,
+          classifications: session.classifications.length
         },
         byStatus: {
           pending: {
-            awards: session.awards.filter(a => a.status === 'pending').length,
-            classifications: session.classifications.filter(c => c.status === 'pending').length,
-            rules: session.rules.filter(r => r.status === 'pending').length
+            awards: session.award && session.award.status === 'pending' ? 1 : 0,
+            classifications: session.classifications.filter(c => c.status === 'pending').length
           },
           confirmed: {
-            awards: session.awards.filter(a => a.status === 'confirmed').length,
-            classifications: session.classifications.filter(c => c.status === 'confirmed').length,
-            rules: session.rules.filter(r => r.status === 'confirmed').length
+            awards: session.award && session.award.status === 'confirmed' ? 1 : 0,
+            classifications: session.classifications.filter(c => c.status === 'confirmed').length
           },
           rejected: {
-            awards: session.awards.filter(a => a.status === 'rejected').length,
-            classifications: session.classifications.filter(c => c.status === 'rejected').length,
-            rules: session.rules.filter(r => r.status === 'rejected').length
+            awards: session.award && session.award.status === 'rejected' ? 1 : 0,
+            classifications: session.classifications.filter(c => c.status === 'rejected').length
           },
           edited: {
-            awards: session.awards.filter(a => a.status === 'edited').length,
-            classifications: session.classifications.filter(c => c.status === 'edited').length,
-            rules: session.rules.filter(r => r.status === 'edited').length
+            awards: session.award && session.award.status === 'edited' ? 1 : 0,
+            classifications: session.classifications.filter(c => c.status === 'edited').length
           }
         },
         confidence: {
           average: {
-            awards: session.awards.length > 0 ? session.awards.reduce((sum, a) => sum + a.confidenceScore, 0) / session.awards.length : 0,
-            classifications: session.classifications.length > 0 ? session.classifications.reduce((sum, c) => sum + c.confidenceScore, 0) / session.classifications.length : 0,
-            rules: session.rules.length > 0 ? session.rules.reduce((sum, r) => sum + r.confidenceScore, 0) / session.rules.length : 0
+            awards: session.award ? session.award.confidenceScore : 0,
+            classifications: session.classifications.length > 0 ? session.classifications.reduce((sum, c) => sum + c.confidenceScore, 0) / session.classifications.length : 0
           },
           lowConfidence: {
-            awards: session.awards.filter(a => a.confidenceScore < 0.7).length,
-            classifications: session.classifications.filter(c => c.confidenceScore < 0.7).length,
-            rules: session.rules.filter(r => r.confidenceScore < 0.7).length
+            awards: session.award && session.award.confidenceScore < 0.7 ? 1 : 0,
+            classifications: session.classifications.filter(c => c.confidenceScore < 0.7).length
           }
         },
         // 增强版特有的层次化统计
         hierarchy: {
           awards: {
-            withSubAwards: session.awards.filter(a => a.subAwards && a.subAwards.length > 0).length,
-            totalSubAwards: session.awards.reduce((sum, a) => sum + (a.subAwards?.length || 0), 0)
+            withHighConfidence: session.award && session.award.confidenceScore >= 0.8 ? 1 : 0,
+            totalAwards: session.award ? 1 : 0
           },
           classifications: {
-            withSubClassifications: session.classifications.filter(c => c.subClassifications && c.subClassifications.length > 0).length,
-            totalSubClassifications: session.classifications.reduce((sum, c) => sum + (c.subClassifications?.length || 0), 0)
-          },
-          rules: {
-            withSubRules: session.rules.filter(r => r.subRules && r.subRules.length > 0).length,
-            totalSubRules: session.rules.reduce((sum, r) => sum + (r.subRules?.length || 0), 0)
+            withHighConfidence: session.classifications.filter(c => c.confidenceScore >= 0.8).length,
+            totalClassifications: session.classifications.length
           }
         },
         metadata: session.session.parsingMetadata
@@ -460,6 +459,8 @@ export class EnhancedParsingPreviewController {
       }
     }
   }
+
+
 }
 
 export const enhancedParsingPreviewController = new EnhancedParsingPreviewController();

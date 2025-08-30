@@ -5,12 +5,10 @@ import React from 'react';
 import { useQuery, useMutation, useQueryClient, UseQueryOptions, UseMutationOptions } from '@tanstack/react-query';
 import {
   Award,
-  Rule,
   Employee,
   DocumentParsingLog,
   QueryParams,
   AwardFormData,
-  RuleFormData,
   EmployeeFormData,
   DocumentUploadFormData,
   ApiResponse,
@@ -35,12 +33,7 @@ export const queryKeys = {
   awardsDetail: (id: number) => ['awards', 'detail', id] as const,
   awardsStats: ['awards', 'stats'] as const,
   
-  // Rules
-  rules: ['rules'] as const,
-  rulesList: (params?: QueryParams) => ['rules', 'list', params] as const,
-  rulesDetail: (id: number) => ['rules', 'detail', id] as const,
-  rulesByAward: (awardId: number, params?: QueryParams) => ['rules', 'byAward', awardId, params] as const,
-  rulesStats: ['rules', 'stats'] as const,
+
   
   // Employees
   employees: ['employees'] as const,
@@ -214,141 +207,7 @@ export const useDeleteAward = (options?: UseMutationOptions<ApiResponse, Error, 
   });
 };
 
-// ============================================================================
-// Rules Hooks
-// ============================================================================
 
-export const useRules = (params?: QueryParams, options?: UseQueryOptions<PaginatedResponse<Rule>>) => {
-  const { setError } = useUIStore();
-  const { setRules } = useDataCacheStore();
-  
-  const result = useQuery({
-    queryKey: queryKeys.rulesList(params),
-    queryFn: () => api.rules.getAll(params),
-    staleTime: 300000, // 5 minutes
-    ...options
-  });
-  
-  // Handle success and error using useEffect
-  React.useEffect(() => {
-    if (result.data) {
-      setRules(result.data.data);
-    }
-    if (result.error) {
-      setError(result.error.message);
-    }
-  }, [result.data, result.error, setRules, setError]);
-  
-  return result;
-};
-
-export const useRule = (id: number, options?: UseQueryOptions<ApiResponse<Rule>>) => {
-  const { setError } = useUIStore();
-  
-  const result = useQuery({
-    queryKey: queryKeys.rulesDetail(id),
-    queryFn: () => api.rules.getById(id),
-    enabled: !!id,
-    staleTime: 300000, // 5 minutes
-    ...options
-  });
-  
-  // Handle error using useEffect
-  React.useEffect(() => {
-    if (result.error) {
-      setError(result.error.message);
-    }
-  }, [result.error, setError]);
-  
-  return result;
-};
-
-export const useRulesByAward = (awardId: number, params?: QueryParams, options?: UseQueryOptions<PaginatedResponse<Rule>>) => {
-  const { setError } = useUIStore();
-  
-  const result = useQuery({
-    queryKey: queryKeys.rulesByAward(awardId, params),
-    queryFn: () => api.rules.getByAwardId(awardId, params),
-    enabled: !!awardId,
-    staleTime: 300000, // 5 minutes
-    ...options
-  });
-  
-  // Handle error using useEffect
-  React.useEffect(() => {
-    if (result.error) {
-      setError(result.error.message);
-    }
-  }, [result.error, setError]);
-  
-  return result;
-};
-
-export const useCreateRule = (options?: UseMutationOptions<ApiResponse<Rule>, Error, RuleFormData>) => {
-  const queryClient = useQueryClient();
-  const { setError, showNotification } = useUIStore();
-  const { addRule } = useDataCacheStore();
-  
-  return useMutation({
-    mutationFn: (data: RuleFormData) => api.rules.create(data),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.rules });
-      queryClient.invalidateQueries({ queryKey: queryKeys.rulesStats });
-      
-      addRule(data.data);
-      showNotification('success', 'Rule created successfully');
-    },
-    onError: (error: Error) => {
-      setError(error.message);
-      showNotification('error', 'Failed to create rule');
-    },
-    ...options
-  });
-};
-
-export const useUpdateRule = (options?: UseMutationOptions<ApiResponse<Rule>, Error, { id: number; data: Partial<RuleFormData> }>) => {
-  const queryClient = useQueryClient();
-  const { setError, showNotification } = useUIStore();
-  const { updateRule } = useDataCacheStore();
-  
-  return useMutation({
-    mutationFn: ({ id, data }) => api.rules.update(id, data),
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.rules });
-      queryClient.invalidateQueries({ queryKey: queryKeys.rulesDetail(variables.id) });
-      
-      updateRule(variables.id, data.data);
-      showNotification('success', 'Rule updated successfully');
-    },
-    onError: (error: Error) => {
-      setError(error.message);
-      showNotification('error', 'Failed to update rule');
-    },
-    ...options
-  });
-};
-
-export const useDeleteRule = (options?: UseMutationOptions<ApiResponse, Error, number>) => {
-  const queryClient = useQueryClient();
-  const { setError, showNotification } = useUIStore();
-  const { removeRule } = useDataCacheStore();
-  
-  return useMutation({
-    mutationFn: (id: number) => api.rules.delete(id),
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.rules });
-      queryClient.invalidateQueries({ queryKey: queryKeys.rulesStats });
-      
-      removeRule(id);
-      showNotification('success', 'Rule deleted successfully');
-    },
-    onError: (error: Error) => {
-      setError(error.message);
-      showNotification('error', 'Failed to delete rule');
-    },
-    ...options
-  });
-};
 
 // ============================================================================
 // Employees Hooks
@@ -620,13 +479,7 @@ export const usePrefetchData = () => {
     });
   };
   
-  const prefetchRules = (params?: QueryParams) => {
-    queryClient.prefetchQuery({
-      queryKey: queryKeys.rulesList(params),
-      queryFn: () => api.rules.getAll(params),
-      staleTime: 300000
-    });
-  };
+
   
   const prefetchEmployees = (params?: QueryParams) => {
     queryClient.prefetchQuery({
@@ -638,7 +491,6 @@ export const usePrefetchData = () => {
   
   return {
     prefetchAwards,
-    prefetchRules,
     prefetchEmployees
   };
 };

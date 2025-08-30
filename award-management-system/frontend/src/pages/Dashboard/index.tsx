@@ -32,9 +32,9 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useNavigationStore } from '@/store';
-import { useSystemStats, useAwards, useRules, useEmployees, useDocuments } from '@/hooks/useApi';
+import { useSystemStats, useAwards, useEmployees, useDocuments } from '@/hooks/useApi';
 import LoadingSpinner from '@/components/LoadingSpinner';
-import type { Award, Rule, Employee, DocumentParsingLog } from '@/types';
+import type { Award, Employee, DocumentParsingLog } from '@/types';
 
 const { Title, Text } = Typography;
 
@@ -61,14 +61,7 @@ const StatisticsCards: React.FC = () => {
       path: '/awards',
       trend: stats.awards?.trend || 0
     },
-    {
-      title: 'Active Rules',
-      value: stats.rules?.active || 0,
-      icon: <FileTextOutlined style={{ color: '#52c41a' }} />,
-      color: '#52c41a',
-      path: '/rules',
-      trend: stats.rules?.trend || 0
-    },
+
     {
       title: 'Employees',
       value: stats.employees?.total || 0,
@@ -325,12 +318,7 @@ const QuickActions: React.FC = () => {
       icon: <TeamOutlined style={{ fontSize: '24px', color: '#722ed1' }} />,
       path: '/employees/new'
     },
-    {
-      title: 'Create Rule',
-      description: 'Define a new business rule',
-      icon: <FileTextOutlined style={{ fontSize: '24px', color: '#fa8c16' }} />,
-      path: '/rules/new'
-    }
+
   ];
   
   return (
@@ -382,7 +370,7 @@ const Dashboard: React.FC = () => {
           Welcome to Award Management System
         </Title>
         <Text type="secondary">
-          Monitor your awards, rules, employees, and document processing status
+          Monitor your awards, employees, and document processing status
         </Text>
       </div>
       

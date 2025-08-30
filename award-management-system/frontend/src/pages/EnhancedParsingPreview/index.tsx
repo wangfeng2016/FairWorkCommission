@@ -29,24 +29,22 @@ import {
   ParsingSession,
   PendingAward,
   PendingClassification,
-  PendingRule,
   SessionStats
 } from '../../types';
 import { EnhancedParsingPreviewService } from '../../services/enhancedApiService';
-import { AwardsPreviewTab } from '../ParsingPreview/components/AwardsPreviewTab';
-import { ClassificationsPreviewTab } from '../ParsingPreview/components/ClassificationsPreviewTab';
-import { RulesPreviewTab } from '../ParsingPreview/components/RulesPreviewTab';
+import { AwardsPreviewTab } from '../../components/AwardsPreviewTab';
+import { ClassificationsPreviewTab } from '../../components/ClassificationsPreviewTab';
+
 
 interface SelectedItems {
   awards: string[];
   classifications: string[];
-  rules: string[];
 }
 
 const { confirm } = Modal;
 
 export const EnhancedParsingPreview: React.FC = () => {
-  const { sessionId } = useParams<{ sessionId: string }>();
+  const { sessionToken } = useParams<{ sessionToken: string }>();
   const navigate = useNavigate();
   
   const [session, setSession] = useState<ParsingSession | null>(null);
@@ -58,23 +56,21 @@ export const EnhancedParsingPreview: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedItems, setSelectedItems] = useState<SelectedItems>({
     awards: [],
-    classifications: [],
-    rules: []
+    classifications: []
   });
 
   // 从session中提取数据
   const awards = session?.pendingItems?.awards || [];
   const classifications = session?.pendingItems?.classifications || [];
-  const rules = session?.pendingItems?.rules || [];
 
   const loadSessionData = async () => {
-    if (!sessionId) return;
+    if (!sessionToken) return;
     
     try {
       setLoading(true);
       const [sessionData, statsData] = await Promise.all([
-        EnhancedParsingPreviewService.getParsingSession(sessionId),
-      EnhancedParsingPreviewService.getSessionStats(sessionId)
+        EnhancedParsingPreviewService.getParsingSession(sessionToken),
+      EnhancedParsingPreviewService.getSessionStats(sessionToken)
       ]);
       
       setSession(sessionData);
@@ -88,12 +84,12 @@ export const EnhancedParsingPreview: React.FC = () => {
   };
 
   const handleUpdateItem = async (
-    type: 'awards' | 'classifications' | 'rules',
+    type: 'awards' | 'classifications',
     id: string,
-    data: Partial<PendingAward | PendingClassification | PendingRule>
+    data: Partial<PendingAward | PendingClassification>
   ) => {
     try {
-      await EnhancedParsingPreviewService.updatePendingItem(sessionId!, type, id, data);
+      await EnhancedParsingPreviewService.updatePendingItem(sessionToken!, type, id, data);
       message.success('更新成功');
       await loadSessionData(); // 重新加载数据
     } catch (error) {
@@ -104,11 +100,11 @@ export const EnhancedParsingPreview: React.FC = () => {
 
   const handleBatchOperation = async (
     operation: 'confirm' | 'reject' | 'reset',
-    type: 'awards' | 'classifications' | 'rules',
+    type: 'awards' | 'classifications',
     itemIds: string[]
   ) => {
     try {
-      await EnhancedParsingPreviewService.batchOperation(sessionId!, {
+      await EnhancedParsingPreviewService.batchOperation(sessionToken!, {
         operation,
         type,
         itemIds
@@ -126,7 +122,7 @@ export const EnhancedParsingPreview: React.FC = () => {
   const confirmSession = async () => {
     try {
       setConfirming(true);
-      await EnhancedParsingPreviewService.confirmParsingSession(sessionId!);
+      await EnhancedParsingPreviewService.confirmParsingSession(sessionToken!);
       message.success('解析结果已确认并保存');
       navigate('/documents');
     } catch (error) {
@@ -138,8 +134,8 @@ export const EnhancedParsingPreview: React.FC = () => {
   };
 
   const handleConfirmSession = () => {
-    const totalItems = stats?.total.awards + stats?.total.classifications + stats?.total.rules || 0;
-    const confirmedItems = stats?.byStatus.confirmed.awards + stats?.byStatus.confirmed.classifications + stats?.byStatus.confirmed.rules || 0;
+    const totalItems = stats?.total.awards + stats?.total.classifications || 0;
+    const confirmedItems = stats?.byStatus.confirmed.awards + stats?.byStatus.confirmed.classifications || 0;
     
     confirm({
       title: '确认提交解析结果',
@@ -164,7 +160,7 @@ export const EnhancedParsingPreview: React.FC = () => {
       okType: 'danger',
       onOk: async () => {
         try {
-          await EnhancedParsingPreviewService.cancelParsingSession(sessionId!);
+          await EnhancedParsingPreviewService.cancelParsingSession(sessionToken!);
           message.success('已取消');
           navigate('/documents');
         } catch (error) {
@@ -177,7 +173,7 @@ export const EnhancedParsingPreview: React.FC = () => {
 
   useEffect(() => {
     loadSessionData();
-  }, [sessionId]);
+  }, [sessionToken]);
 
   if (loading) {
     return (
@@ -202,15 +198,14 @@ export const EnhancedParsingPreview: React.FC = () => {
     );
   }
 
-  const totalItems = stats.total.awards + stats.total.classifications + stats.total.rules;
-  const confirmedItems = stats.byStatus.confirmed.awards + stats.byStatus.confirmed.classifications + stats.byStatus.confirmed.rules;
+  const totalItems = stats.total.awards + stats.total.classifications;
+  const confirmedItems = stats.byStatus.confirmed.awards + stats.byStatus.confirmed.classifications;
   const progressPercent = totalItems > 0 ? Math.round((confirmedItems / totalItems) * 100) : 0;
   
   // 计算平均置信度
   const overallAverageConfidence = totalItems > 0 
     ? ((stats.confidence.average.awards * stats.total.awards + 
-        stats.confidence.average.classifications * stats.total.classifications + 
-        stats.confidence.average.rules * stats.total.rules) / totalItems) * 100
+        stats.confidence.average.classifications * stats.total.classifications) / totalItems) * 100
     : 0;
 
   return (
@@ -281,7 +276,7 @@ export const EnhancedParsingPreview: React.FC = () => {
               <BatchOperationPanel
                 selectedItems={selectedItems}
                 onBatchOperation={handleBatchOperation}
-                activeTab={activeTab as 'awards' | 'classifications' | 'rules'}
+                activeTab={activeTab as 'awards' | 'classifications'}
               /> */}
             </Space>
           </Col>
@@ -354,29 +349,6 @@ export const EnhancedParsingPreview: React.FC = () => {
                     setSelectedItems(prev => ({ ...prev, classifications: selected }))
                   }
                   onUpdateItem={(id, data) => handleUpdateItem('classifications', id, data)}
-                  confidenceFilter={confidenceFilter}
-                  statusFilter={statusFilter}
-                />
-              ),
-            },
-            {
-              key: 'rules',
-              label: (
-                <span>
-                  Rules
-                  <Tag color="orange" style={{ marginLeft: 8 }}>
-                    {stats.total.rules}
-                  </Tag>
-                </span>
-              ),
-              children: (
-                <RulesPreviewTab
-                  rules={rules}
-                  selectedItems={selectedItems.rules}
-                  onSelectionChange={(selected) => 
-                    setSelectedItems(prev => ({ ...prev, rules: selected }))
-                  }
-                  onUpdateItem={(id, data) => handleUpdateItem('rules', id, data)}
                   confidenceFilter={confidenceFilter}
                   statusFilter={statusFilter}
                 />

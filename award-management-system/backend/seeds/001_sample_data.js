@@ -7,13 +7,11 @@
  */
 exports.seed = async function(knex) {
   // Clear existing entries (in reverse order of dependencies)
-  await knex('rule_condition_mapping').del();
   await knex('pay_components').del();
   await knex('leave_entitlements').del();
   await knex('employees').del();
   await knex('document_parsing_log').del();
   await knex('work_conditions').del();
-  await knex('rules').del();
   await knex('classifications').del();
   await knex('awards').del();
   
@@ -171,72 +169,78 @@ exports.seed = async function(knex) {
     }
   ]).returning('*');
   
-  // Insert rules
-  const rules = await knex('rules').insert([
+  // Insert pay components (converted from rules)
+  const payComponents = await knex('pay_components').insert([
     {
+      component_id: 'construction_overtime_first_2h',
       award_id: awards[0].id,
-      category: 'overtime',
-      subcategory: 'weekday',
-      title: 'Weekday Overtime - First 2 Hours',
+      component_name: 'Weekday Overtime - First 2 Hours',
+      component_type: 'overtime',
       description: 'Overtime rate for first 2 hours on weekdays',
-      conditions: 'Hours worked beyond 8 hours per day or 38 hours per week',
-      rate: 1.5,
-      rate_type: 'percentage',
-      calculation_method: 'hourly_rate * 1.5',
-      effective_date: '2020-01-01',
-      status: 'active'
+      calculation_method: 'multiplier',
+      base_rate: 1.5,
+      conditions: JSON.stringify({
+        trigger: 'hours_beyond_8_per_day_or_38_per_week',
+        max_hours: 2
+      }),
+      is_active: true,
+      effective_date: '2020-01-01'
     },
     {
+      component_id: 'construction_overtime_after_2h',
       award_id: awards[0].id,
-      category: 'overtime',
-      subcategory: 'weekday',
-      title: 'Weekday Overtime - After 2 Hours',
+      component_name: 'Weekday Overtime - After 2 Hours',
+      component_type: 'overtime',
       description: 'Overtime rate after first 2 hours on weekdays',
-      conditions: 'Hours worked beyond 10 hours per day',
-      rate: 2.0,
-      rate_type: 'percentage',
-      calculation_method: 'hourly_rate * 2.0',
-      effective_date: '2020-01-01',
-      status: 'active'
+      calculation_method: 'multiplier',
+      base_rate: 2.0,
+      conditions: JSON.stringify({
+        trigger: 'hours_beyond_10_per_day'
+      }),
+      is_active: true,
+      effective_date: '2020-01-01'
     },
     {
+      component_id: 'construction_tool_allowance',
       award_id: awards[0].id,
-      category: 'allowance',
-      subcategory: 'tool',
-      title: 'Daily Tool Allowance',
+      component_name: 'Daily Tool Allowance',
+      component_type: 'allowance',
       description: 'Daily allowance for providing own tools',
-      conditions: 'Employee must provide and maintain own tools',
-      rate: 18.62,
-      rate_type: 'daily',
-      calculation_method: 'fixed_daily_rate',
-      effective_date: '2020-01-01',
-      status: 'active'
+      calculation_method: 'fixed',
+      base_rate: 18.62,
+      conditions: JSON.stringify({
+        requirement: 'employee_provides_own_tools'
+      }),
+      is_active: true,
+      effective_date: '2020-01-01'
     },
     {
+      component_id: 'hospitality_saturday_penalty',
       award_id: awards[1].id,
-      category: 'penalty_rate',
-      subcategory: 'weekend',
-      title: 'Saturday Penalty Rate',
+      component_name: 'Saturday Penalty Rate',
+      component_type: 'penalty',
       description: 'Penalty rate for Saturday work',
-      conditions: 'Work performed on Saturday',
-      rate: 1.25,
-      rate_type: 'percentage',
-      calculation_method: 'hourly_rate * 1.25',
-      effective_date: '2020-01-01',
-      status: 'active'
+      calculation_method: 'multiplier',
+      base_rate: 1.25,
+      conditions: JSON.stringify({
+        day_of_week: 'saturday'
+      }),
+      is_active: true,
+      effective_date: '2020-01-01'
     },
     {
+      component_id: 'hospitality_sunday_penalty',
       award_id: awards[1].id,
-      category: 'penalty_rate',
-      subcategory: 'weekend',
-      title: 'Sunday Penalty Rate',
+      component_name: 'Sunday Penalty Rate',
+      component_type: 'penalty',
       description: 'Penalty rate for Sunday work',
-      conditions: 'Work performed on Sunday',
-      rate: 1.5,
-      rate_type: 'percentage',
-      calculation_method: 'hourly_rate * 1.5',
-      effective_date: '2020-01-01',
-      status: 'active'
+      calculation_method: 'multiplier',
+      base_rate: 1.5,
+      conditions: JSON.stringify({
+        day_of_week: 'sunday'
+      }),
+      is_active: true,
+      effective_date: '2020-01-01'
     }
   ]).returning('*');
   

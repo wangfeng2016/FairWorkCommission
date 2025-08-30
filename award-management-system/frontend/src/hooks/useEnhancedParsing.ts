@@ -114,7 +114,6 @@ export function useEnhancedParsing() {
 
   // Refs for cleanup
   const abortControllerRef = useRef<AbortController | null>(null);
-  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // ============================================================================
   // PDF Parsing Functions
@@ -125,7 +124,7 @@ export function useEnhancedParsing() {
     options?: {
       extractTables?: boolean;
       confidenceThreshold?: number;
-      enableRuleEngine?: boolean;
+  
     }
   ) => {
     try {
@@ -204,7 +203,7 @@ export function useEnhancedParsing() {
       }));
 
       // Load session data
-      await loadSessionData(session.id);
+      await loadSessionData(session.sessionToken);
 
       return session;
     } catch (error: any) {
@@ -215,7 +214,7 @@ export function useEnhancedParsing() {
   }, [parseState.result]);
 
   const loadSessionData = useCallback(async (
-    sessionId: number,
+    sessionToken: string,
     options?: {
       includeRawText?: boolean;
       filters?: EnhancedFilterOptions;
@@ -232,8 +231,8 @@ export function useEnhancedParsing() {
       };
 
       const [data, stats] = await Promise.all([
-        EnhancedParsingPreviewService.getParsingSession(sessionId, mergedOptions),
-        EnhancedParsingPreviewService.getSessionStats(sessionId)
+        EnhancedParsingPreviewService.getParsingSession(sessionToken, mergedOptions),
+        EnhancedParsingPreviewService.getSessionStats(sessionToken)
       ]);
       
       setSessionState(prev => ({
@@ -252,10 +251,10 @@ export function useEnhancedParsing() {
   }, [filters, searchOptions]);
 
   const refreshSessionData = useCallback(() => {
-    if (sessionState.session?.id) {
-      return loadSessionData(sessionState.session.id);
+    if (sessionState.session?.sessionToken) {
+      return loadSessionData(sessionState.session.sessionToken);
     }
-  }, [sessionState.session?.id, loadSessionData]);
+  }, [sessionState.session?.sessionToken, loadSessionData]);
 
   // ============================================================================
   // Item Management Functions
@@ -536,30 +535,15 @@ export function useEnhancedParsing() {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-      }
     };
   }, []);
 
   // ============================================================================
-  // Auto-refresh Effect
+  // Manual refresh only - no auto-polling
   // ============================================================================
 
-  useEffect(() => {
-    if (sessionState.session?.id && sessionState.session.status === 'pending') {
-      // Auto-refresh session data every 30 seconds for pending sessions
-      const interval = setInterval(() => {
-        refreshSessionData();
-      }, 30000);
-      
-      pollingIntervalRef.current = interval;
-      
-      return () => {
-        clearInterval(interval);
-      };
-    }
-  }, [sessionState.session?.id, sessionState.session?.status, refreshSessionData]);
+  // Auto-refresh has been removed to reduce server load and improve performance.
+  // Users can manually refresh session data using the refreshSessionData function.
 
   // ============================================================================
   // Return Hook Interface
@@ -616,26 +600,26 @@ export function useEnhancedParsing() {
 /**
  * Hook for managing parsing session statistics
  */
-export function useEnhancedParsingStats(sessionId?: number) {
+export function useEnhancedParsingStats(sessionToken?: string) {
   const [stats, setStats] = useState<EnhancedSessionStats | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadStats = useCallback(async () => {
-    if (!sessionId) return;
+    if (!sessionToken) return;
     
     try {
       setIsLoading(true);
       setError(null);
       
-      const sessionStats = await EnhancedParsingPreviewService.getSessionStats(sessionId);
+      const sessionStats = await EnhancedParsingPreviewService.getSessionStats(sessionToken);
       setStats(sessionStats);
     } catch (err: any) {
       setError(err.response?.data?.message || err.message || 'Failed to load statistics');
     } finally {
       setIsLoading(false);
     }
-  }, [sessionId]);
+  }, [sessionToken]);
 
   useEffect(() => {
     loadStats();

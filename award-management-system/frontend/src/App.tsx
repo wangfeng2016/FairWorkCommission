@@ -10,7 +10,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import enUS from 'antd/locale/en_US';
 
 // Store
-import { useThemeStore, useUIStore } from '@/store';
+import { useTheme, usePrimaryColor, useCompactMode, useLoading, useThemeStore } from '@/store';
 
 // Components
 import Layout from '@/components/Layout';
@@ -22,13 +22,12 @@ import NotificationProvider from '@/components/NotificationProvider';
 import Dashboard from '@/pages/Dashboard';
 import Awards from '@/pages/Awards';
 import AwardDetail from '@/pages/Awards/AwardDetail';
-import Rules from '@/pages/Rules';
-import RuleDetail from '@/pages/Rules/RuleDetail';
+
 import Employees from '@/pages/Employees';
 import EmployeeDetail from '@/pages/Employees/EmployeeDetail';
 import Documents from '@/pages/Documents';
 import DocumentDetail from '@/pages/Documents/DocumentDetail';
-import ParsingPreview from '@/pages/ParsingPreview';
+
 import EnhancedParsingPreview from '@/pages/EnhancedParsingPreview';
 import Settings from '@/pages/Settings';
 import NotFound from '@/pages/NotFound';
@@ -44,6 +43,7 @@ import '@/styles/antd-overrides.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       retry: (failureCount, error: any) => {
         // Don't retry on 4xx errors
         if (error?.response?.status >= 400 && error?.response?.status < 500) {
@@ -53,7 +53,7 @@ const queryClient = new QueryClient({
         return failureCount < 3;
       },
       staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
       refetchOnWindowFocus: false,
       refetchOnReconnect: true
     },
@@ -68,7 +68,9 @@ const queryClient = new QueryClient({
 // ============================================================================
 
 const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { theme: currentTheme, primaryColor, compactMode } = useThemeStore();
+  const currentTheme = useTheme();
+  const primaryColor = usePrimaryColor();
+  const compactMode = useCompactMode();
   
   const antdTheme = {
     algorithm: currentTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
@@ -115,7 +117,7 @@ const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 // Error Boundary Handler
 // ============================================================================
 
-const handleError = (error: Error, errorInfo: { componentStack: string }) => {
+const handleError = (error: Error, errorInfo: React.ErrorInfo) => {
   console.error('Application Error:', error);
   console.error('Component Stack:', errorInfo.componentStack);
   
@@ -138,9 +140,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/awards" element={<Awards />} />
       <Route path="/awards/:id" element={<AwardDetail />} />
       
-      {/* Rules */}
-      <Route path="/rules" element={<Rules />} />
-      <Route path="/rules/:id" element={<RuleDetail />} />
+
       
       {/* Employees */}
       <Route path="/employees" element={<Employees />} />
@@ -150,11 +150,10 @@ const AppRoutes: React.FC = () => {
       <Route path="/documents" element={<Documents />} />
       <Route path="/documents/:id" element={<DocumentDetail />} />
       
-      {/* Parsing Preview */}
-      <Route path="/parsing-preview/:sessionId" element={<ParsingPreview />} />
+
       
       {/* Enhanced Parsing Preview */}
-      <Route path="/enhanced-parsing-preview/:sessionId" element={<EnhancedParsingPreview />} />
+      <Route path="/enhanced-parsing-preview/:sessionToken" element={<EnhancedParsingPreview />} />
       
       {/* Settings */}
       <Route path="/settings" element={<Settings />} />
@@ -170,7 +169,7 @@ const AppRoutes: React.FC = () => {
 // ============================================================================
 
 const LoadingHandler: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { loading } = useUIStore();
+  const loading = useLoading();
   
   return (
     <>
@@ -185,7 +184,7 @@ const LoadingHandler: React.FC<{ children: React.ReactNode }> = ({ children }) =
 // ============================================================================
 
 const AppInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { setTheme } = useThemeStore();
+  const setTheme = useThemeStore(state => state.setTheme);
   
   useEffect(() => {
     // Initialize theme based on system preference
@@ -252,7 +251,7 @@ const App: React.FC = () => {
         {import.meta.env.DEV && (
           <ReactQueryDevtools
             initialIsOpen={false}
-            position="bottom-right"
+            position="bottom"
           />
         )}
       </QueryClientProvider>

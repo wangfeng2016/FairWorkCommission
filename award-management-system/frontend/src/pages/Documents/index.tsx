@@ -50,8 +50,9 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useNavigationStore } from '@/store';
 import { useDocuments, useDeleteDocument, useUploadDocument, useParseDocument } from '@/hooks/useApi';
+import { useWebSocket } from '@/hooks/useWebSocket';
 import api from '@/services/api';
-import { parsingPreviewApi } from '@/services/parsingPreviewApi';
+
 import { EnhancedParsingPreviewService } from '@/services/enhancedApiService';
 import type { DocumentParsingLog, DocumentQueryParams } from '@/types';
 import type { ColumnsType } from 'antd/es/table';
@@ -187,7 +188,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ visible, onCancel, onSuccess 
       
       <Alert
         message="Document Processing"
-        description="After upload, the document will be automatically processed to extract awards and rules information. You can monitor the progress in the documents list."
+        description="After upload, the document will be automatically processed to extract awards information. You can monitor the progress in the documents list."
         type="info"
         showIcon
         style={{ marginTop: 16 }}
@@ -330,6 +331,13 @@ const Documents: React.FC = () => {
     limit: pagination.pageSize
   });
   
+  // WebSocket connection for real-time updates
+  const documentIds = documentsData?.data?.map(doc => doc.id) || [];
+  const { connected } = useWebSocket({
+    autoConnect: true,
+    documentIds
+  });
+  
   useEffect(() => {
     setCurrentPage('documents');
     setBreadcrumbs([{ title: 'Documents' }]);
@@ -375,71 +383,28 @@ const Documents: React.FC = () => {
   const handleParse = async (id: number) => {
     try {
       await parseDocumentMutation.mutateAsync(id);
-      message.success('Document parsing started successfully');
+      message.success('Document parsing started successfully. You will be notified when it completes.');
       
-      // Start polling for completion
-      const pollInterval = setInterval(async () => {
-        try {
-          const response = await api.documents.getLogById(id);
-          if (response.success && response.data) {
-            const document = response.data;
-            if (document.status === 'completed') {
-              clearInterval(pollInterval);
-              
-              // Extract sessionToken from parsing_result metadata
-              const parsingResult = document.parsing_result;
-              if (parsingResult && parsingResult.sessionToken) {
-                message.success('Document parsing completed! Redirecting to preview...');
-                navigate(`/parsing-preview/${parsingResult.sessionToken}`);
-              } else {
-                message.success('Document parsing completed!');
-                refetch();
-              }
-            } else if (document.status === 'failed') {
-              clearInterval(pollInterval);
-              message.error('Document parsing failed');
-              refetch();
-            }
-          }
-        } catch (error) {
-          console.error('Error polling document status:', error);
-        }
-      }, 2000); // Poll every 2 seconds
-      
-      // Clear interval after 5 minutes to prevent infinite polling
-      setTimeout(() => {
-        clearInterval(pollInterval);
-      }, 300000);
-      
+      // Refresh the document list to show updated status
       refetch();
     } catch (error) {
       message.error('Failed to start document parsing');
     }
   };
 
-  // Handle review parsing session
-  const handleReview = async (documentId: number, useEnhanced: boolean = false) => {
+  // Handle review parsing session (Enhanced version only)
+  const handleReview = async (documentId: number) => {
     try {
-      if (useEnhanced) {
-        // Create enhanced parsing session from existing document
-        message.loading('Creating enhanced parsing session...', 0);
-        const response = await EnhancedParsingPreviewService.createSessionFromDocument(documentId);
-        message.destroy();
-        
-        if (response.sessionToken) {
-          message.success('Enhanced parsing session created successfully!');
-          navigate(`/enhanced-parsing-preview/${response.sessionToken}`);
-        } else {
-          message.error('Failed to create enhanced parsing session');
-        }
+      // Create enhanced parsing session from existing document
+      message.loading('Creating enhanced parsing session...', 0);
+      const response = await EnhancedParsingPreviewService.getOrCreateParsingSession(documentId);
+      message.destroy();
+      
+      if (response.sessionToken) {
+        message.success('Enhanced parsing session created successfully!');
+        navigate(`/enhanced-parsing-preview/${response.sessionToken}`);
       } else {
-        const response = await parsingPreviewApi.getSessionByDocumentId(documentId);
-        if (response.success && response.data) {
-          // Navigate to parsing preview page with session token
-          navigate(`/parsing-preview/${response.data.session.sessionToken}`);
-        } else {
-          message.warning('No reviewable parsing session found for this document');
-        }
+        message.error('Failed to create enhanced parsing session');
       }
     } catch (error) {
       message.destroy();
@@ -548,11 +513,7 @@ const Documents: React.FC = () => {
               Awards: {record.parsing_result.awards_found}
             </Text>
           )}
-          {record.parsing_result?.rules_extracted !== undefined && (
-            <Text style={{ fontSize: '12px' }}>
-              Rules: {record.parsing_result.rules_extracted}
-            </Text>
-          )}
+
           {record.parsing_result?.classifications_found !== undefined && (
             <Text style={{ fontSize: '12px' }}>
               Classifications: {record.parsing_result.classifications_found}
@@ -613,27 +574,27 @@ const Documents: React.FC = () => {
               />
             </Tooltip>
           )}
+          {record.status === 'parsing' && (
+            <Tooltip title="Processing...">
+              <Button
+                type="text"
+                icon={<SyncOutlined spin />}
+                size="small"
+                disabled
+                style={{ color: '#1890ff' }}
+              />
+            </Tooltip>
+          )}
           {hasReviewableSession(record) && (
-            <>
-              <Tooltip title="Review Parsing Results (Standard)">
-                <Button
-                  type="text"
-                  icon={<AuditOutlined />}
-                  size="small"
-                  onClick={() => handleReview(record.id, false)}
-                  style={{ color: '#52c41a' }}
-                />
-              </Tooltip>
-              <Tooltip title="Review Parsing Results (Enhanced)">
-                <Button
-                  type="text"
-                  icon={<AuditOutlined />}
-                  size="small"
-                  onClick={() => handleReview(record.id, true)}
-                  style={{ color: '#722ed1', marginLeft: '4px' }}
-                />
-              </Tooltip>
-            </>
+            <Tooltip title="View Results">
+              <Button
+                type="text"
+                icon={<AuditOutlined />}
+                size="small"
+                onClick={() => handleReview(record.id)}
+                style={{ color: '#722ed1' }}
+              />
+            </Tooltip>
           )}
           {record.file_path && (
             <Tooltip title="Download">

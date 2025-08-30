@@ -9,8 +9,8 @@ const router = Router();
 // 创建增强版解析预览会话
 router.post('/sessions', enhancedParsingPreviewController.createSession.bind(enhancedParsingPreviewController));
 
-// 基于现有文档创建增强版解析会话
-router.post('/sessions/from-document/:documentId', enhancedParsingPreviewController.createSessionFromDocument.bind(enhancedParsingPreviewController));
+// 获取或创建增强版解析会话
+router.post('/sessions/from-document/:documentId', enhancedParsingPreviewController.getOrCreateParsingSession.bind(enhancedParsingPreviewController));
 
 // 获取增强版解析会话详情
 router.get('/sessions/:sessionToken', enhancedParsingPreviewController.getSession.bind(enhancedParsingPreviewController));

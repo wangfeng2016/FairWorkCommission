@@ -40,11 +40,7 @@ const menuItems: MenuItem[] = [
     icon: <TrophyOutlined />,
     label: 'Awards'
   },
-  {
-    key: '/rules',
-    icon: <FileTextOutlined />,
-    label: 'Rules'
-  },
+
   {
     key: '/employees',
     icon: <TeamOutlined />,

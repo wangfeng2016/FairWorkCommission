@@ -125,14 +125,8 @@ router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
       throw new NotFoundError('Employee');
     }
     
-    // Get employee's leave entitlements
-    const leaveEntitlements = await db('leave_entitlements')
-      .select('*')
-      .where('employee_id', id);
-    
     const result = {
-      ...employee,
-      leave_entitlements: leaveEntitlements
+      ...employee
     };
     
     logBusinessEvent('employee_retrieved', { employeeId: id });
@@ -311,8 +305,7 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
         throw new NotFoundError('Employee');
       }
       
-      // Delete related leave entitlements
-      await trx('leave_entitlements').where('employee_id', id).del();
+      // Leave entitlements are now managed through enhanced_leave_entitlements
       
       // Delete employee
       await trx('employees').where('id', id).del();

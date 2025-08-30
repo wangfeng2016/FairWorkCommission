@@ -9,7 +9,6 @@ const { v4: uuidv4 } = require('uuid');
  */
 exports.seed = async function(knex) {
   // 清理现有的解析预览数据
-  await knex('pending_rules').del();
   await knex('pending_classifications').del();
   await knex('pending_awards').del();
   await knex('parsing_sessions').del();
@@ -44,7 +43,6 @@ exports.seed = async function(knex) {
       processingTime: 12500,
       itemCounts: {
         awards: 2,
-        rules: 4,
         classifications: 3
       }
     }),

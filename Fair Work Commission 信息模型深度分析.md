@@ -278,3 +278,52 @@ class RuleEngine:
 5. **可维护性**：清晰的实体关系和文档化的业务逻辑
 
 这个信息模型为Fair Work Commission SaaS系统提供了坚实的数据基础，能够准确处理复杂的薪酬计算需求，同时保持系统的灵活性和可扩展性。
+
+## 数据库表总结
+
+| 序号 | 表名 | 分类 | 用途描述 |
+|------|------|------|----------|
+| 1 | **awards** | 核心业务表 | 存储Fair Work Commission的各种Award规则，包括行业信息、生效日期、最低工资标准等核心数据 |
+| 2 | **classifications** | 核心业务表 | 存储不同Award下的员工分类级别，包括基础时薪、分类名称和描述 |
+| 3 | **employees** | 核心业务表 | 存储员工基本信息，包括雇佣类型、所属分类、薪资等级等 |
+| 4 | **rules** | 核心业务表 | 存储各种薪资计算规则、休假累积规则、资格要求等业务逻辑 |
+| 5 | **work_conditions** | 核心业务表 | 定义各种工作条件（如夜班、周末、节假日等）及其对应的薪酬倍数 |
+| 6 | **leave_entitlements** | 核心业务表 | 管理员工的各类休假权利，包括年假、病假、长期服务假等的累积和使用 |
+| 7 | **pay_components** | 核心业务表 | 定义薪资的各个组成部分，如基本工资、加班费、津贴、罚款率等 |
+| 8 | **rule_condition_mapping** | 关系映射表 | 建立规则与工作条件之间的多对多关系，定义规则的适用条件 |
+| 9 | **document_parsing_log** | 文档处理表 | 记录PDF文档的上传、解析状态和结果，支持文档处理流程管理 |
+| 10 | **parsing_sessions** | 文档处理表 | 管理PDF解析的会话状态，支持用户预览和确认解析结果 |
+| 11 | **enhanced_parsing_sessions** | 文档处理表 | 支持增强版PDF解析功能的会话管理 |
+| 12 | **pending_awards** | 待确认数据表 | 存储PDF解析后待用户确认的Award数据 |
+| 13 | **pending_classifications** | 待确认数据表 | 存储待确认的员工分类数据 |
+| 14 | **pending_rules** | 待确认数据表 | 存储待确认的业务规则数据 |
+| 15 | **pending_enhanced_awards** | 待确认数据表 | 增强版解析的待确认Award数据 |
+| 16 | **pending_enhanced_classifications** | 待确认数据表 | 增强版解析的待确认分类数据 |
+| 17 | **pending_enhanced_pay_components** | 待确认数据表 | 增强版解析的待确认薪资组成数据 |
+| 18 | **pending_enhanced_leave_entitlements** | 待确认数据表 | 增强版解析的待确认休假权利数据 |
+| 19 | **work_condition_definitions** | 配置定义表 | 定义各种工作条件的标准化描述和参数 |
+| 20 | **audit_log** | 系统管理表 | 记录所有数据变更操作，提供完整的审计追踪功能 |
+| 21 | **parsing_user_actions** | 系统管理表 | 记录用户在解析预览过程中的操作行为 |
+
+### 表分类统计
+
+| 分类 | 表数量 | 说明 |
+|------|--------|------|
+| 核心业务表 | 7 | 存储主要业务数据和逻辑 |
+| 关系映射表 | 1 | 处理实体间的多对多关系 |
+| 文档处理表 | 3 | 支持PDF文档解析流程 |
+| 待确认数据表 | 6 | 解析预览和确认功能 |
+| 配置定义表 | 1 | 系统配置和标准定义 |
+| 系统管理表 | 2 | 审计日志和操作追踪 |
+| **总计** | **21** | **完整的Award管理系统** |
+
+### 核心业务流程
+
+该数据库设计支持以下主要业务流程：
+
+1. **文档处理流程**：`document_parsing_log` → `parsing_sessions` → `pending_*` 表 → 确认后写入正式表
+2. **Award管理流程**：`awards` → `classifications` → `rules` → `pay_components`
+3. **员工管理流程**：`employees` → `leave_entitlements` → 薪资计算
+4. **审计追踪流程**：所有操作 → `audit_log` → `parsing_user_actions`
+
+整个系统设计遵循了模块化、可扩展的原则，支持从PDF文档自动解析到最终数据确认的完整工作流程。

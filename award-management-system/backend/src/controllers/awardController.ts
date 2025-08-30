@@ -105,16 +105,9 @@ router.get('/:id', asyncHandler(async (req: Request, res: Response) => {
       .where('award_id', id)
       .orderBy('level');
     
-    // Get related rules
-    const rules = await db('rules')
-      .select('*')
-      .where('award_id', id)
-      .orderBy('priority', 'desc');
-    
     const result = {
       ...award,
-      classifications,
-      rules
+      classifications
     };
     
     logBusinessEvent('award_retrieved', { awardId: id });
@@ -269,13 +262,10 @@ router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
       }
       
       // Check for dependent records
-      const [classificationCount, ruleCount] = await Promise.all([
-        trx('classifications').where('award_id', id).count('* as count').first(),
-        trx('rules').where('award_id', id).count('* as count').first()
-      ]);
+      const classificationCount = await trx('classifications').where('award_id', id).count('* as count').first();
       
-      if (parseInt(classificationCount?.count || '0') > 0 || parseInt(ruleCount?.count || '0') > 0) {
-        throw new ValidationError('Cannot delete award with existing classifications or rules');
+      if (parseInt(classificationCount?.count || '0') > 0) {
+        throw new ValidationError('Cannot delete award with existing classifications');
       }
       
       // Delete award

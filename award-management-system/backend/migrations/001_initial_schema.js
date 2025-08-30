@@ -46,31 +46,7 @@ exports.up = async function(knex) {
     table.index('minimum_wage');
   });
   
-  // Create rules table
-  await knex.schema.createTable('rules', (table) => {
-    table.increments('id').primary();
-    table.integer('award_id').unsigned().references('id').inTable('awards').onDelete('CASCADE');
-    table.string('category', 100).notNullable();
-    table.string('subcategory', 100);
-    table.string('title', 255).notNullable();
-    table.text('description').notNullable();
-    table.text('conditions');
-    table.decimal('rate', 10, 4);
-    table.string('rate_type', 20); // hourly, daily, weekly, percentage, fixed
-    table.string('calculation_method', 50);
-    table.date('effective_date');
-    table.date('expiry_date');
-    table.string('status', 20).defaultTo('active');
-    table.jsonb('metadata');
-    table.timestamps(true, true);
-    
-    // Indexes
-    table.index('award_id');
-    table.index('category');
-    table.index('subcategory');
-    table.index('status');
-    table.index('effective_date');
-  });
+
   
   // Create work_conditions table
   await knex.schema.createTable('work_conditions', (table) => {
@@ -113,30 +89,13 @@ exports.up = async function(knex) {
     table.index('hire_date');
   });
   
-  // Create leave_entitlements table
-  await knex.schema.createTable('leave_entitlements', (table) => {
-    table.increments('id').primary();
-    table.integer('employee_id').unsigned().references('id').inTable('employees').onDelete('CASCADE');
-    table.string('leave_type', 50).notNullable();
-    table.decimal('entitlement_hours', 8, 2).notNullable();
-    table.decimal('used_hours', 8, 2).defaultTo(0);
-    table.decimal('balance_hours', 8, 2).notNullable();
-    table.date('accrual_start_date');
-    table.date('expiry_date');
-    table.string('status', 20).defaultTo('active');
-    table.timestamps(true, true);
-    
-    // Indexes
-    table.index('employee_id');
-    table.index('leave_type');
-    table.index('status');
-  });
+
   
   // Create pay_components table
   await knex.schema.createTable('pay_components', (table) => {
     table.increments('id').primary();
     table.integer('employee_id').unsigned().references('id').inTable('employees').onDelete('CASCADE');
-    table.integer('rule_id').unsigned().references('id').inTable('rules').onDelete('CASCADE');
+
     table.string('component_type', 50).notNullable();
     table.string('description', 255);
     table.decimal('rate', 10, 4);
@@ -150,7 +109,6 @@ exports.up = async function(knex) {
     
     // Indexes
     table.index('employee_id');
-    table.index('rule_id');
     table.index('component_type');
     table.index('pay_period_start');
     table.index('status');
@@ -202,20 +160,7 @@ exports.up = async function(knex) {
     table.index(['table_name', 'record_id']);
   });
   
-  // Create rule_condition_mapping table
-  await knex.schema.createTable('rule_condition_mapping', (table) => {
-    table.increments('id').primary();
-    table.integer('rule_id').unsigned().references('id').inTable('rules').onDelete('CASCADE');
-    table.integer('condition_id').unsigned().references('id').inTable('work_conditions').onDelete('CASCADE');
-    table.string('relationship_type', 50).defaultTo('applies_when');
-    table.jsonb('parameters');
-    table.timestamps(true, true);
-    
-    // Indexes
-    table.index('rule_id');
-    table.index('condition_id');
-    table.unique(['rule_id', 'condition_id']);
-  });
+
 };
 
 /**
@@ -224,14 +169,11 @@ exports.up = async function(knex) {
  */
 exports.down = async function(knex) {
   // Drop tables in reverse order to handle foreign key constraints
-  await knex.schema.dropTableIfExists('rule_condition_mapping');
   await knex.schema.dropTableIfExists('audit_log');
   await knex.schema.dropTableIfExists('document_parsing_log');
   await knex.schema.dropTableIfExists('pay_components');
-  await knex.schema.dropTableIfExists('leave_entitlements');
   await knex.schema.dropTableIfExists('employees');
   await knex.schema.dropTableIfExists('work_conditions');
-  await knex.schema.dropTableIfExists('rules');
   await knex.schema.dropTableIfExists('classifications');
   await knex.schema.dropTableIfExists('awards');
   

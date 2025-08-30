@@ -152,7 +152,7 @@ export interface UpdateAwardRequest extends Partial<CreateAwardRequest> {
 
 export interface AwardResponse extends Award {
   classifications?: Classification[];
-  rules?: Rule[];
+
 }
 
 export interface PaginatedResponse<T> {
@@ -242,19 +242,7 @@ export interface ExtractedLeaveEntitlement {
   confidence_score: number;
 }
 
-// 保持向后兼容的ExtractedRule接口
-export interface ExtractedRule {
-  rule_type: 'overtime' | 'penalty' | 'allowance' | 'leave' | 'general';
-  rule_name: string;
-  description?: string;
-  rate?: number;
-  multiplier?: number;
-  conditions?: string;
-  context?: string;
-  confidence_score: number;
-  extracted_from_page?: number;
-  raw_text?: string;
-}
+
 
 export interface PDFParsingResult {
   award: ExtractedAward; // 单个Award而非数组
@@ -327,54 +315,14 @@ export interface DocumentParsingLog {
   parsing_error?: string; // Alias for error_message
   error_message?: string;
   awards_extracted?: number; // Number of awards extracted
-  rules_extracted?: number; // Number of rules extracted
+
   processing_time?: number; // Processing time in seconds
   created_at: Date;
   updated_at: Date;
   created_by?: string;
 }
 
-// Rule Engine Types
-export interface RuleCondition {
-  field: string;
-  operator: '=' | '!=' | '>' | '<' | '>=' | '<=' | 'in' | 'not_in' | 'between' | 'contains';
-  value: unknown;
-  logical_operator?: 'AND' | 'OR';
-}
 
-export interface RuleAction {
-  action_type: 'calculate_pay' | 'apply_multiplier' | 'add_allowance' | 'accrue_leave';
-  parameters: Record<string, unknown>;
-}
-
-export interface WorkContext {
-  employee_id: string;
-  work_date: Date;
-  start_time: string;
-  end_time: string;
-  hours_worked: number;
-  location?: string;
-  department?: string;
-  shift_type?: string;
-  is_public_holiday: boolean;
-  day_of_week: string;
-  additional_context?: Record<string, unknown>;
-}
-
-export interface AppliedRule {
-  rule: Rule;
-  context: WorkContext;
-  condition_matches: ConditionMatch[];
-  calculated_amount: number;
-  applied_at: Date;
-}
-
-export interface ConditionMatch {
-  condition: RuleCondition;
-  context_value: unknown;
-  is_match: boolean;
-  match_confidence: number;
-}
 
 // Database Query Types
 export interface QueryOptions {

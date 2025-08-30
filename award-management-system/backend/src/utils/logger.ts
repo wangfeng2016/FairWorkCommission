@@ -1,9 +1,9 @@
 // Logging utilities
 // 遵循Linux之父的设计哲学：简洁、高效、无过度抽象
 
-import winston from 'winston';
-import path from 'path';
-import fs from 'fs';
+import * as winston from 'winston';
+import * as path from 'path';
+import * as fs from 'fs';
 
 // Ensure logs directory exists
 const logsDir = path.join(__dirname, '../../logs');

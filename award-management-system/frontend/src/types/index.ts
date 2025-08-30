@@ -18,11 +18,10 @@ export interface Award {
   created_at: string;
   updated_at: string;
   
-  // Populated relations
+// Populated relations
+  award?: Award;
   classifications?: Classification[];
-  rules?: Rule[];
-  work_conditions?: WorkCondition[];
-}
+  work_conditions?: WorkCondition[];}
 
 export interface Classification {
   id: number;
@@ -40,28 +39,7 @@ export interface Classification {
   employees?: Employee[];
 }
 
-export interface Rule {
-  id: number;
-  award_id: number;
-  category: string;
-  subcategory?: string;
-  title: string;
-  description: string;
-  conditions?: string;
-  rate?: number;
-  rate_type?: 'hourly' | 'daily' | 'weekly' | 'percentage' | 'fixed';
-  calculation_method?: string;
-  effective_date?: string;
-  expiry_date?: string;
-  status: 'active' | 'inactive' | 'draft';
-  metadata?: Record<string, any>;
-  created_at: string;
-  updated_at: string;
-  
-  // Populated relations
-  award?: Award;
-  work_conditions?: WorkCondition[];
-}
+
 
 export interface WorkCondition {
   id: number;
@@ -76,7 +54,6 @@ export interface WorkCondition {
   
   // Populated relations
   award?: Award;
-  rules?: Rule[];
 }
 
 export interface Employee {
@@ -121,7 +98,6 @@ export interface LeaveEntitlement {
 export interface PayComponent {
   id: number;
   employee_id: number;
-  rule_id: number;
   component_type: string;
   description?: string;
   rate?: number;
@@ -136,12 +112,10 @@ export interface PayComponent {
   
   // Populated relations
   employee?: Employee;
-  rule?: Rule;
 }
 
 export interface PDFParsingResult {
   awards_found: number;
-  rules_extracted: number;
   classifications_found: number;
   confidence_score: number;
   pages_processed: number;
@@ -206,34 +180,10 @@ export interface PendingClassification {
   updated_at: string;
 }
 
-export interface PendingRule {
-  id: number;
-  session_id: number;
-  extracted_category: string;
-  extracted_subcategory?: string;
-  extracted_title: string;
-  extracted_description: string;
-  extracted_rate?: number;
-  extracted_rate_type?: string;
-  extracted_conditions?: string;
-  confidence_score: number;
-  source_context: string;
-  source_location: { pageNumber: number; [key: string]: any };
-  status: 'pending' | 'confirmed' | 'rejected' | 'merged';
-  user_edited: boolean;
-  final_category?: string;
-  final_subcategory?: string;
-  final_title?: string;
-  final_description?: string;
-  final_rate?: number;
-  final_rate_type?: string;
-  final_conditions?: string;
-  created_at: string;
-  updated_at: string;
-}
 
-export type PendingItem = PendingAward | PendingClassification | PendingRule;
-export type ItemType = 'awards' | 'classifications' | 'rules';
+
+export type PendingItem = PendingAward | PendingClassification;
+export type ItemType = 'awards' | 'classifications';
 export type ItemStatus = 'pending' | 'confirmed' | 'rejected' | 'merged';
 
 export interface BatchOperation {
@@ -247,40 +197,33 @@ export interface SessionStats {
   total: {
     awards: number;
     classifications: number;
-    rules: number;
   };
   byStatus: {
     pending: {
       awards: number;
       classifications: number;
-      rules: number;
     };
     confirmed: {
       awards: number;
       classifications: number;
-      rules: number;
     };
     rejected: {
       awards: number;
       classifications: number;
-      rules: number;
     };
     edited: {
       awards: number;
       classifications: number;
-      rules: number;
     };
   };
   confidence: {
     average: {
       awards: number;
       classifications: number;
-      rules: number;
     };
     lowConfidence: {
       awards: number;
       classifications: number;
-      rules: number;
     };
   };
   metadata?: any;
@@ -320,7 +263,6 @@ export interface DocumentParsingLog {
   parsing_error?: string; // Alias for error_message
   error_message?: string;
   awards_extracted?: number; // Number of awards extracted
-  rules_extracted?: number; // Number of rules extracted
   processing_time?: number; // Processing time in seconds
   created_at: string;
   updated_at: string;
@@ -389,20 +331,7 @@ export interface ClassificationFormData {
   minimum_wage?: number;
 }
 
-export interface RuleFormData {
-  award_id: number;
-  category: string;
-  subcategory?: string;
-  title: string;
-  description: string;
-  conditions?: string;
-  rate?: number;
-  rate_type?: 'hourly' | 'daily' | 'weekly' | 'percentage' | 'fixed';
-  calculation_method?: string;
-  effective_date?: string;
-  expiry_date?: string;
-  status: 'active' | 'inactive' | 'draft';
-}
+
 
 export interface EmployeeFormData {
   employee_id: string;
@@ -469,12 +398,7 @@ export interface AwardStats {
   recentlyCreated: number;
 }
 
-export interface RuleStats {
-  total: number;
-  byCategory: Record<string, number>;
-  byStatus: Record<string, number>;
-  averageRate: number;
-}
+
 
 export interface EmployeeStats {
   total: number;
@@ -492,7 +416,6 @@ export interface DocumentStats {
 
 export interface SystemStats {
   awards: AwardStats;
-  rules: RuleStats;
   employees: EmployeeStats;
   documents: DocumentStats;
 }
@@ -624,13 +547,7 @@ export const AWARD_STATUSES = [
   { value: 'draft', label: 'Draft' }
 ] as const;
 
-export const RULE_CATEGORIES = [
-  { value: 'overtime', label: 'Overtime' },
-  { value: 'penalty_rate', label: 'Penalty Rate' },
-  { value: 'allowance', label: 'Allowance' },
-  { value: 'loading', label: 'Loading' },
-  { value: 'shift_differential', label: 'Shift Differential' }
-] as const;
+
 
 export const RATE_TYPES = [
   { value: 'hourly', label: 'Hourly' },

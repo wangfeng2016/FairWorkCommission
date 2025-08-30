@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '../utils/database';
 import { logger } from '../utils/logger';
 import { PDFParsingError } from '../utils/errorHandlers';
+import { notificationService } from './notificationService';
 import { 
   PDFParsingResult,
   ExtractedAward,
@@ -184,184 +185,234 @@ export class EnhancedParsingPreviewService {
    * @param documentId 文档ID
    * @returns 会话令牌
    */
-  async createSessionFromDocument(documentId: number): Promise<string> {
+  /**
+   * 获取或创建解析会话
+   * 首先查找现有的有效会话，如果不存在或已过期/确认，则从 pending_ 表重建数据或创建新会话
+   */
+  async getOrCreateParsingSession(documentId: number): Promise<string> {
     try {
-      // 获取文档信息
-      const documentQuery = `
-        SELECT id, file_name, parsing_result 
-        FROM document_parsing_logs 
-        WHERE id = ? AND status = 'completed'
-      `;
-      const documentResult = await db.get(documentQuery, [documentId]);
+      // 1. 查找现有会话
+      const existingSession = await this.getSessionByDocumentId(documentId);
       
+      if (existingSession) {
+        const now = new Date();
+        const expiresAt = new Date(existingSession.expiresAt);
+        
+        // 如果会话仍然有效且状态为 pending，直接返回
+        if (existingSession.status === 'pending' && now < expiresAt) {
+          logger.info(`重用现有会话: ${existingSession.sessionToken}`);
+          return existingSession.sessionToken;
+        }
+        
+        // 如果会话已过期或已确认，尝试从 pending_ 表重建数据
+        if (existingSession.status === 'confirmed' || now >= expiresAt) {
+          logger.info(`会话已${existingSession.status === 'confirmed' ? '确认' : '过期'}，尝试重建数据`);
+          
+          try {
+            const reconstructedResult = await this.reconstructParsingResultFromPendingData(existingSession.sessionToken);
+            if (reconstructedResult) {
+              // 创建新会话使用重建的数据
+              const newSessionToken = await this.createParsingSession(reconstructedResult, documentId);
+              
+              // 发送WebSocket通知
+              notificationService.notifyParsingSessionUpdate(newSessionToken, {
+                documentId,
+                sessionToken: newSessionToken,
+                status: 'recreated_from_pending',
+                metadata: {
+                  awards_found: reconstructedResult.award ? 1 : 0,
+                  classifications_found: reconstructedResult.classifications?.length || 0,
+                  pay_components_found: reconstructedResult.payComponents?.length || 0,
+                  tables_found: reconstructedResult.tables?.length || 0,
+                  overall_confidence: reconstructedResult.overallConfidence || 0
+                }
+              });
+              
+              return newSessionToken;
+            }
+          } catch (error) {
+            logger.warn('从 pending_ 表重建数据失败，将抛出错误:', error);
+            throw new Error(`无法为文档 ${documentId} 重建解析数据，原始解析结果已丢失`);
+          }
+        }
+      }
+      
+      // 2. 如果没有现有会话，检查是否有原始解析结果可用
+      const documentResult = await db('document_parsing_log')
+        .select('id', 'filename', 'parsing_result')
+        .where({ id: documentId, status: 'completed' })
+        .first();
+
       if (!documentResult) {
-        throw new PDFParsingError('Document not found or not completed', 'DOCUMENT_NOT_FOUND');
+        throw new Error(`Document with ID ${documentId} not found or not completed`);
       }
 
-      // 创建增强版解析结果（模拟增强版解析逻辑）
-      const enhancedParsingResult = this.generateEnhancedParsingResult(documentResult.parsing_result);
+      // 3. 如果 parsing_result 只包含统计信息，无法创建新会话
+      if (!documentResult.parsing_result || 
+          !documentResult.parsing_result.award || 
+          !documentResult.parsing_result.award.classifications) {
+        throw new Error(`文档 ${documentId} 的原始解析结果不完整，无法创建新的解析会话`);
+      }
+
+      logger.info('使用原始解析结果创建新会话');
       
-      // 创建解析会话
-      return await this.createParsingSession(enhancedParsingResult);
+      // 4. 使用原始解析结果创建新会话
+      const sessionToken = await this.createParsingSession(documentResult.parsing_result, documentId);
+      
+      // 发送WebSocket通知
+      notificationService.notifyParsingSessionUpdate(sessionToken, {
+        documentId,
+        sessionToken,
+        status: 'created',
+        metadata: {
+          awards_found: documentResult.parsing_result.award ? 1 : 0,
+          classifications_found: documentResult.parsing_result.classifications?.length || 0,
+          pay_components_found: documentResult.parsing_result.payComponents?.length || 0,
+          tables_found: documentResult.parsing_result.tables?.length || 0,
+          overall_confidence: documentResult.parsing_result.overallConfidence || 0
+        }
+      });
+      
+      return sessionToken;
     } catch (error) {
-      logger.error('创建增强版解析会话失败:', error);
+      logger.error('获取或创建增强版解析会话失败:', error);
       throw error;
     }
   }
 
   /**
-   * 生成增强版解析结果（模拟）
-   * @param originalResult 原始解析结果
-   * @returns 增强版解析结果
+   * 从 pending_ 表重建原始解析结果
+   * @param sessionToken 会话令牌
+   * @returns 重建的解析结果
    */
-  private generateEnhancedParsingResult(originalResult: any): PDFParsingResult {
-    // 这里模拟增强版解析逻辑，实际应该调用新的AI模型
-    const enhanced: PDFParsingResult = {
-      documentId: originalResult.documentId || 1,
-      totalPages: originalResult.totalPages || 10,
-      overallConfidence: Math.min((originalResult.overallConfidence || 0.8) + 0.1, 1.0),
-      processingTime: (originalResult.processingTime || 5) * 1.2,
-      
-      // 增强版Awards - 添加更多详细信息
-      awards: originalResult.awards ? originalResult.awards.map((award: any, index: number) => ({
-        ...award,
-        id: `enhanced_award_${index + 1}`,
-        name: `Enhanced ${award.name || 'Award'}`,
-        industry: award.industry || 'Enhanced Industry',
-        effectiveDate: award.effectiveDate || '2024-01-01',
-        publishedDate: award.publishedDate || '2023-12-01',
-        confidenceScore: Math.min((award.confidenceScore || 0.8) + 0.1, 1.0)
-      })) : [{
-        id: 'enhanced_award_1',
-        name: 'Enhanced Sample Award',
-        industry: 'Enhanced Technology Services',
-        effectiveDate: '2024-01-01',
-        publishedDate: '2023-12-01',
-        confidenceScore: 0.92,
-        sourceContext: 'Enhanced parsing detected award information',
-        sourceLocation: { pageNumber: 1, extractedFromPage: 1 }
-      }],
-      
-      // 增强版Classifications - 更精确的分类
-      classifications: originalResult.classifications ? originalResult.classifications.map((cls: any, index: number) => ({
-        ...cls,
-        id: `enhanced_cls_${index + 1}`,
-        category: `Enhanced ${cls.category || 'Category'}`,
-        grade: (cls.grade || 1) + 1,
-        level: (cls.level || 1) + 1,
-        title: `Enhanced ${cls.title || 'Position'}`,
-        weeklyRate: (cls.weeklyRate || 1000) * 1.1,
-        hourlyRate: (cls.hourlyRate || 25) * 1.1,
-        confidenceScore: Math.min((cls.confidenceScore || 0.8) + 0.15, 1.0)
-      })) : [
-        {
-          id: 'enhanced_cls_1',
-          category: 'Enhanced Professional',
-          grade: 3,
-          level: 2,
-          title: 'Enhanced Senior Developer',
-          weeklyRate: 1650,
-          hourlyRate: 41.25,
-          confidenceScore: 0.95,
-          sourceContext: 'Enhanced classification parsing',
-          sourceLocation: { pageNumber: 2, extractedFromPage: 2 }
+  private async reconstructParsingResultFromPendingData(sessionToken: string): Promise<any | null> {
+    try {
+      // 获取会话信息
+      const session = await db('enhanced_parsing_sessions')
+        .select('*')
+        .where({ session_token: sessionToken })
+        .first();
+
+      if (!session) {
+        return null;
+      }
+
+      // 获取 pending_ 表中的数据
+      const [award, classifications, payComponents, leaveEntitlements, tables] = await Promise.all([
+        db('pending_enhanced_awards')
+          .select('*')
+          .where({ session_id: session.id })
+          .first(),
+        db('pending_enhanced_classifications')
+          .select('*')
+          .where({ session_id: session.id }),
+        db('pending_enhanced_pay_components')
+          .select('*')
+          .where({ session_id: session.id }),
+        db('pending_enhanced_leave_entitlements')
+          .select('*')
+          .where({ session_id: session.id }),
+        db('pending_enhanced_tables')
+          .select('*')
+          .where({ session_id: session.id })
+      ]);
+
+      if (!award) {
+        logger.warn(`会话 ${sessionToken} 没有找到 award 数据`);
+        return null;
+      }
+
+      // 重建解析结果结构
+      const reconstructedResult = {
+        documentId: session.document_id,
+        totalPages: session.parsing_metadata?.totalPages || 10,
+        overallConfidence: session.parsing_metadata?.overallConfidence || 0.8,
+        processingTime: session.parsing_metadata?.processingTime || 5,
+        
+        // 重建 award 对象
+        award: {
+          awardId: award.extracted_award_id,
+          awardName: award.extracted_award_name,
+          industry: award.extracted_industry,
+          effectiveDate: award.extracted_effective_date,
+          publishedDate: award.extracted_published_date,
+          confidence_score: award.confidence_score,
+          raw_text: award.raw_text || '',
+          extracted_from_page: award.source_location?.pageNumber || 1,
+          
+          // 重建 classifications
+          classifications: classifications.map(cls => ({
+            id: cls.extracted_id,
+            category: cls.extracted_category,
+            grade: cls.extracted_grade,
+            level: cls.extracted_level,
+            title: cls.extracted_title,
+            weeklyRate: cls.extracted_weekly_rate,
+            hourlyRate: cls.extracted_hourly_rate,
+            confidenceScore: cls.confidence_score,
+            sourceContext: cls.source_context,
+            sourceLocation: cls.source_location,
+            payComponents: [] // 将在下面填充
+          })),
+          
+          // 重建 globalPayComponents
+          globalPayComponents: payComponents.map(pc => ({
+            id: pc.extracted_id,
+            type: pc.extracted_type,
+            name: pc.extracted_name,
+            calculationMethod: pc.extracted_calculation_method,
+            calculationValue: pc.extracted_calculation_value,
+            baseRate: pc.extracted_base_rate,
+            conditions: pc.extracted_conditions,
+            applicableClassifications: pc.extracted_applicable_classifications,
+            confidenceScore: pc.confidence_score,
+            sourceContext: pc.source_context,
+            sourceLocation: pc.source_location
+          })),
+          
+          // 重建 leaveEntitlements
+          leaveEntitlements: leaveEntitlements.map(le => ({
+            type: le.extracted_type,
+            entitlementHours: le.extracted_entitlement_hours,
+            accrualRate: le.extracted_accrual_rate,
+            conditions: le.extracted_conditions,
+            applicableClassifications: le.extracted_applicable_classifications,
+            confidenceScore: le.confidence_score,
+            sourceContext: le.source_context,
+            sourceLocation: le.source_location
+          }))
         },
-        {
-          id: 'enhanced_cls_2',
-          category: 'Enhanced Technical',
-          grade: 2,
-          level: 1,
-          title: 'Enhanced Junior Developer',
-          weeklyRate: 1320,
-          hourlyRate: 33.0,
-          confidenceScore: 0.88,
-          sourceContext: 'Enhanced classification parsing',
-          sourceLocation: { pageNumber: 2, extractedFromPage: 2 }
-        }
-      ],
-      
-      // 增强版PayComponents - 更详细的薪酬组件
-      payComponents: [
-        {
-          id: 'enhanced_pay_1',
-          type: 'penalty_rate' as const,
-          name: 'Enhanced Overtime Premium',
-          calculationMethod: 'percentage_of_base',
-          calculationValue: 55, // 比原版更高的加班费率
-          baseRate: 'hourly_rate',
-          conditions: JSON.stringify({
-            timeConditions: ['after_8_hours_daily', 'weekends'],
-            enhanced: true
-          }),
-          applicableClassifications: JSON.stringify(['enhanced_cls_1', 'enhanced_cls_2']),
-          confidenceScore: 0.93,
-          sourceContext: 'Enhanced penalty rate detection',
-          sourceLocation: { pageNumber: 3, extractedFromPage: 3 }
-        },
-        {
-          id: 'enhanced_pay_2',
-          type: 'allowance' as const,
-          name: 'Enhanced Technology Allowance',
-          calculationMethod: 'fixed_amount',
-          calculationValue: 150, // 比原版更高的津贴
-          conditions: JSON.stringify({
-            eligibility: 'all_technical_staff',
-            enhanced: true
-          }),
-          applicableClassifications: JSON.stringify(['enhanced_cls_1', 'enhanced_cls_2']),
-          confidenceScore: 0.90,
-          sourceContext: 'Enhanced allowance detection',
-          sourceLocation: { pageNumber: 4, extractedFromPage: 4 }
-        }
-      ],
-      
-      // 增强版LeaveEntitlements - 更好的假期权益
-      leaveEntitlements: [
-        {
-          type: 'annual_leave' as const,
-          entitlementHours: 200, // 比原版更多的年假
-          accrualRate: 0.0769, // 每周累积小时数
-          conditions: 'Enhanced annual leave calculation based on service years',
-          applicableClassifications: JSON.stringify(['enhanced_cls_1', 'enhanced_cls_2']),
-          confidenceScore: 0.91,
-          sourceContext: 'Enhanced leave entitlement parsing',
-          sourceLocation: { pageNumber: 5, extractedFromPage: 5 }
-        }
-      ],
-      
-      // 增强版Tables - 更精确的表格解析
-      tables: [
-        {
-          id: 'enhanced_table_1',
-          type: 'classification_rates' as const,
-          title: 'Enhanced Classification Rates Table',
-          pageNumber: 2,
-          rowCount: 8,
-          columnCount: 5,
-          headers: JSON.stringify(['Classification', 'Grade', 'Level', 'Weekly Rate', 'Hourly Rate']),
-          data: JSON.stringify([
-            ['Enhanced Professional', '3', '2', '$1,650', '$41.25'],
-            ['Enhanced Technical', '2', '1', '$1,320', '$33.00']
-          ]),
-          metadata: JSON.stringify({
-            enhanced: true,
-            confidence: 0.94,
-            extractionMethod: 'enhanced_table_parser'
-          }),
-          confidenceScore: 0.94,
-          sourceContext: 'Enhanced table extraction',
-          sourceLocation: { pageNumber: 2, extractedFromPage: 2 }
-        }
-      ]
-    };
-    
-    return enhanced;
+        
+        // 重建 tables
+        tables: tables.map(table => ({
+          id: table.extracted_id,
+          type: table.extracted_type,
+          title: table.extracted_title,
+          pageNumber: table.extracted_page_number,
+          rows: JSON.parse(table.extracted_data || '[]'),
+          headers: JSON.parse(table.extracted_headers || '[]'),
+          metadata: JSON.parse(table.extracted_metadata || '{}'),
+          confidence: table.confidence_score,
+          confidenceScore: table.confidence_score,
+          sourceContext: table.source_context,
+          sourceLocation: table.source_location
+        }))
+      };
+
+      logger.info(`成功从 pending_ 表重建解析结果，包含 ${classifications.length} 个分类，${payComponents.length} 个薪酬组件`);
+      return reconstructedResult;
+    } catch (error) {
+      logger.error('从 pending_ 表重建解析结果失败:', error);
+      throw error;
+    }
   }
+
+
 
   /**
    * 创建增强解析会话并保存待确认的数据
    */
-  async createParsingSession(parsingResult: PDFParsingResult): Promise<string> {
+  async createParsingSession(parsingResult: any, documentId?: number): Promise<string> {
     const transaction = await db.transaction();
     
     try {
@@ -372,71 +423,86 @@ export class EnhancedParsingPreviewService {
       const [session] = await transaction('enhanced_parsing_sessions')
         .insert({
           session_token: sessionToken,
+          document_id: documentId,
           status: 'pending',
           parsing_metadata: {
-            totalPages: parsingResult.parsing_metadata.total_pages,
-            overallConfidence: parsingResult.confidence_score,
-            processingTime: parsingResult.parsing_metadata.parsing_duration_ms,
-            tablesFound: parsingResult.tables.length,
-            classificationTables: parsingResult.parsing_metadata.classification_tables,
-            payComponentTables: parsingResult.parsing_metadata.pay_component_tables,
+            totalPages: parsingResult.totalPages || 10,
+            overallConfidence: parsingResult.overallConfidence || 0.8,
+            processingTime: parsingResult.processingTime || 5000,
+            tablesFound: parsingResult.tables?.length || 0,
+            classificationTables: parsingResult.classifications?.length || 0,
+            payComponentTables: parsingResult.payComponents?.length || 0,
             itemCounts: {
               award: 1,
-              classifications: parsingResult.award.classifications.length,
-              payComponents: parsingResult.award.globalPayComponents.length,
-              leaveEntitlements: parsingResult.award.leaveEntitlements.length,
-              tables: parsingResult.tables.length
+              classifications: parsingResult.classifications?.length || 0,
+              payComponents: parsingResult.payComponents?.length || 0,
+              leaveEntitlements: parsingResult.leaveEntitlements?.length || 0,
+              tables: parsingResult.tables?.length || 0
             }
           },
           expires_at: expiresAt
         })
         .returning('*');
       
-      // 保存待确认的Award
-      await this.savePendingAward(transaction, session.id, parsingResult.award);
-      
-      // 保存待确认的Classifications
-      for (const classification of parsingResult.award.classifications) {
-        await this.savePendingClassification(transaction, session.id, classification);
-      }
-      
-      // 保存待确认的PayComponents
-      for (const payComponent of parsingResult.award.globalPayComponents) {
-        await this.savePendingPayComponent(transaction, session.id, payComponent);
-      }
-      
-      // 保存分类特定的PayComponents
-      for (const classification of parsingResult.award.classifications) {
-        for (const payComponent of classification.payComponents) {
-          await this.savePendingPayComponent(transaction, session.id, payComponent);
+      // 保存待确认的Awards
+      if (parsingResult.award) {
+        const award = parsingResult.award;
+        await this.savePendingAward(transaction, session.id, award);
+        
+        // 保存待确认的Classifications
+        if (Array.isArray(award.classifications)) {
+          for (const classification of award.classifications) {
+            await this.savePendingClassification(transaction, session.id, classification);
+          }
+        }
+        
+        // 保存待确认的PayComponents
+        if (Array.isArray(award.globalPayComponents)) {
+          for (const payComponent of award.globalPayComponents) {
+            await this.savePendingPayComponent(transaction, session.id, payComponent);
+          }
+        }
+        
+        // 保存分类特定的PayComponents
+        if (Array.isArray(award.classifications)) {
+          for (const classification of award.classifications) {
+            if (Array.isArray(classification.payComponents)) {
+              for (const payComponent of classification.payComponents) {
+                await this.savePendingPayComponent(transaction, session.id, payComponent);
+              }
+            }
+          }
         }
       }
       
       // 保存待确认的LeaveEntitlements
-      for (const leaveEntitlement of parsingResult.award.leaveEntitlements) {
-        await this.savePendingLeaveEntitlement(transaction, session.id, leaveEntitlement);
+      if (parsingResult.award && Array.isArray(parsingResult.award.leaveEntitlements)) {
+        for (const leaveEntitlement of parsingResult.award.leaveEntitlements) {
+          await this.savePendingLeaveEntitlement(transaction, session.id, leaveEntitlement);
+        }
       }
       
       // 保存待确认的Tables
-      for (const table of parsingResult.tables) {
+      for (const table of parsingResult.tables || []) {
         await this.savePendingTable(transaction, session.id, table);
       }
       
       await transaction.commit();
       
       logger.info(`Created enhanced parsing session ${sessionToken}`, {
-        award: 1,
-        classifications: parsingResult.award.classifications.length,
-        payComponents: parsingResult.award.globalPayComponents.length,
-        leaveEntitlements: parsingResult.award.leaveEntitlements.length,
-        tables: parsingResult.tables.length
+        awards: parsingResult.award ? 1 : 0,
+        classifications: parsingResult.award?.classifications?.length || 0,
+        payComponents: parsingResult.award?.globalPayComponents?.length || 0,
+        leaveEntitlements: parsingResult.award?.leaveEntitlements?.length || 0,
+        tables: parsingResult.tables?.length || 0
       });
       
       return sessionToken;
       
     } catch (error) {
       await transaction.rollback();
-      logger.error('Failed to create enhanced parsing session', { error: error.message });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.error('Failed to create enhanced parsing session', { error: errorMessage });
       throw error;
     }
   }
@@ -592,14 +658,21 @@ export class EnhancedParsingPreviewService {
     leaveEntitlements: PendingEnhancedLeaveEntitlement[];
     tables: PendingEnhancedTable[];
   }> {
+    logger.info(`Querying session with token: ${sessionToken}`);
+    
     const session = await db('enhanced_parsing_sessions')
       .where('session_token', sessionToken)
       .where('expires_at', '>', new Date())
       .first();
     
+    logger.info(`Session query result:`, session ? JSON.stringify(session, null, 2) : 'NULL/UNDEFINED');
+    
     if (!session) {
+      logger.warn(`Session not found or expired for token: ${sessionToken}`);
       throw new PDFParsingError('Enhanced parsing session not found or expired');
     }
+    
+    logger.info(`Found session with ID: ${session.id}`);
     
     const [award, classifications, payComponents, leaveEntitlements, tables] = await Promise.all([
       db('pending_enhanced_awards').where('session_id', session.id).first(),
@@ -608,6 +681,37 @@ export class EnhancedParsingPreviewService {
       db('pending_enhanced_leave_entitlements').where('session_id', session.id),
       db('pending_enhanced_tables').where('session_id', session.id)
     ]);
+    
+    // 检查pending表数据完整性
+    logger.info(`=== PENDING DATA CHECK FOR SESSION ${session.id} ===`);
+    logger.info(`Award data:`, award ? 'FOUND' : '❌ MISSING');
+    logger.info(`Classifications count:`, classifications?.length || 0);
+    logger.info(`Pay components count:`, payComponents?.length || 0);
+    logger.info(`Leave entitlements count:`, leaveEntitlements?.length || 0);
+    logger.info(`Tables count:`, tables?.length || 0);
+    
+    if (!award) {
+      logger.error(`🚨 CRITICAL: No award data found for session_id ${session.id}`);
+      logger.error(`This will cause mapToPendingEnhancedAward to fail with 'Cannot read properties of undefined'`);
+    }
+    
+    if (!classifications || classifications.length === 0) {
+      logger.warn(`⚠️  WARNING: No classifications found for session_id ${session.id}`);
+    }
+    
+    if (!payComponents || payComponents.length === 0) {
+      logger.warn(`⚠️  WARNING: No pay components found for session_id ${session.id}`);
+    }
+    
+    if (!leaveEntitlements || leaveEntitlements.length === 0) {
+      logger.warn(`⚠️  WARNING: No leave entitlements found for session_id ${session.id}`);
+    }
+    
+    if (!tables || tables.length === 0) {
+      logger.warn(`⚠️  WARNING: No tables found for session_id ${session.id}`);
+    }
+    
+    logger.info(`=== END PENDING DATA CHECK ===`);
     
     return {
       session: this.mapToEnhancedParsingSession(session),
@@ -820,7 +924,8 @@ export class EnhancedParsingPreviewService {
       
     } catch (error) {
       await transaction.rollback();
-      logger.error('Failed to confirm enhanced parsing session', { error: error.message });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.error('Failed to confirm enhanced parsing session', { error: errorMessage });
       throw error;
     }
   }
@@ -1127,6 +1232,38 @@ export class EnhancedParsingPreviewService {
       createdAt: row.created_at,
       updatedAt: row.updated_at
     };
+  }
+
+  /**
+   * 根据文档ID查找对应的解析会话
+   * @param documentId 文档ID
+   * @returns 解析会话信息或null
+   */
+  async getSessionByDocumentId(documentId: number): Promise<any> {
+    try {
+      const session = await db('enhanced_parsing_sessions')
+        .select('*')
+        .where({ document_id: documentId })
+        .orderBy('created_at', 'desc')
+        .first();
+
+      if (!session) {
+        return null;
+      }
+
+      return {
+        sessionToken: session.session_token,
+        documentId: session.document_id,
+        status: session.status,
+        parsingMetadata: session.parsing_metadata,
+        expiresAt: session.expires_at,
+        createdAt: session.created_at,
+        updatedAt: session.updated_at
+      };
+    } catch (error) {
+      logger.error('查找解析会话失败:', error);
+      throw error;
+    }
   }
 }
 

@@ -4701,3 +4701,594 @@ error: select "employees".*, "classifications"."name" as "classification_name", 
 2025-08-27 11:29:43 [ERROR]: Pipe 8000 is already in use
 2025-08-27 15:05:07 [ERROR]: Pipe 8000 is already in use
 2025-08-27 15:12:32 [ERROR]: Pipe 8000 is already in use
+2025-08-27 21:19:12 [ERROR]: Pipe 8000 is already in use
+2025-08-27 21:19:34 [ERROR]: Pipe 8000 is already in use
+2025-08-27 21:19:57 [ERROR]: Pipe 8000 is already in use
+2025-08-27 21:20:16 [ERROR]: Pipe 8000 is already in use
+2025-08-27 22:00:06 [ERROR]: Pipe 8000 is already in use
+2025-08-28 08:36:00 [ERROR]: Pipe 8000 is already in use
+2025-08-28 08:36:21 [ERROR]: Pipe 8000 is already in use
+2025-08-28 08:48:28 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'total_pages')"
+}
+2025-08-28 08:48:28 [ERROR]: Enhanced PDF parsing failed for document 12: Cannot read properties of undefined (reading 'total_pages')
+TypeError: Cannot read properties of undefined (reading 'total_pages')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:377:56)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at performActualPDFParsing (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:344:26)
+    at Timeout._onTimeout (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:311:9)
+2025-08-28 08:51:07 [ERROR]: Pipe 8000 is already in use
+2025-08-28 08:51:07 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:03:27 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "insert into \"enhanced_parsing_sessions\" (\"expires_at\", \"parsing_metadata\", \"session_token\", \"status\") values ($1, $2, $3, $4) returning * - 关系 \"enhanced_parsing_sessions\" 不存在"
+}
+2025-08-28 09:03:27 [ERROR]: Enhanced PDF parsing failed for document 13: insert into "enhanced_parsing_sessions" ("expires_at", "parsing_metadata", "session_token", "status") values ($1, $2, $3, $4) returning * - 关系 "enhanced_parsing_sessions" 不存在
+error: insert into "enhanced_parsing_sessions" ("expires_at", "parsing_metadata", "session_token", "status") values ($1, $2, $3, $4) returning * - 关系 "enhanced_parsing_sessions" 不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 118,
+  "name": "error",
+  "severity": "错误",
+  "code": "42P01",
+  "position": "13",
+  "file": "parse_relation.c",
+  "line": "1452",
+  "routine": "parserOpenTable"
+}
+2025-08-28 09:07:52 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "insert into \"pending_enhanced_awards\" (\"classifications_count\", \"confidence_score\", \"extracted_award_id\", \"extracted_award_name\", \"extracted_effective_date\", \"extracted_industry\", \"extracted_published_date\", \"leave_entitlements_count\", \"pay_components_count\", \"raw_text\", \"session_id\", \"source_context\", \"source_location\", \"status\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) - 关系 \"pending_enhanced_awards\" 不存在"
+}
+2025-08-28 09:07:52 [ERROR]: Enhanced PDF parsing failed for document 14: insert into "pending_enhanced_awards" ("classifications_count", "confidence_score", "extracted_award_id", "extracted_award_name", "extracted_effective_date", "extracted_industry", "extracted_published_date", "leave_entitlements_count", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) - 关系 "pending_enhanced_awards" 不存在
+error: insert into "pending_enhanced_awards" ("classifications_count", "confidence_score", "extracted_award_id", "extracted_award_name", "extracted_effective_date", "extracted_industry", "extracted_published_date", "leave_entitlements_count", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) - 关系 "pending_enhanced_awards" 不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 116,
+  "name": "error",
+  "severity": "错误",
+  "code": "42P01",
+  "position": "13",
+  "file": "parse_relation.c",
+  "line": "1452",
+  "routine": "parserOpenTable"
+}
+2025-08-28 09:18:40 [ERROR]: Enhanced PDF parsing failed for document 15: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at performActualPDFParsing (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:350:47)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at Timeout._onTimeout (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:311:9)
+2025-08-28 09:20:32 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:20:32 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:25:48 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:25:49 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:34:29 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:34:29 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:40:57 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:40:57 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:42:47 [ERROR]: Pipe 8000 is already in use
+2025-08-28 09:42:58 [ERROR]: Pipe 8000 is already in use
+2025-08-28 18:11:25 [ERROR]: Pipe 8000 is already in use
+2025-08-28 18:46:52 [ERROR]: Pipe 8000 is already in use
+2025-08-28 18:47:13 [ERROR]: Pipe 8000 is already in use
+2025-08-28 18:47:46 [ERROR]: Pipe 8000 is already in use
+2025-08-28 18:48:26 [ERROR]: Pipe 8000 is already in use
+2025-08-28 19:13:13 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:34:50 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:34:50 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:35:03 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:35:03 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:35:41 [ERROR]: Pipe 8000 is already in use
+2025-08-28 20:35:41 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:21:07 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:21:33 [ERROR]: 创建增强版解析会话失败: database_1.db.get is not a function
+TypeError: database_1.db.get is not a function
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:195:39)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:64)
+    at Layer.handle [as handle_request] (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:284:15
+    at param (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:365:14)
+    at param (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:376:14)
+    at Function.process_params (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:421:3)
+2025-08-29 06:21:33 [ERROR]: 创建增强版解析会话失败: database_1.db.get is not a function
+TypeError: database_1.db.get is not a function
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:195:39)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:64)
+    at Layer.handle [as handle_request] (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:284:15
+    at param (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:365:14)
+    at param (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:376:14)
+    at Function.process_params (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\express\lib\router\index.js:421:3)
+2025-08-29 06:22:05 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:22:05 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:22:17 [ERROR]: 创建增强版解析会话失败: select "id", "file_name", "parsing_result" from "document_parsing_logs" where "id" = $1 and "status" = $2 limit $3 - 关系 "document_parsing_logs" 不存在
+error: select "id", "file_name", "parsing_result" from "document_parsing_logs" where "id" = $1 and "status" = $2 limit $3 - 关系 "document_parsing_logs" 不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 114,
+  "name": "error",
+  "severity": "错误",
+  "code": "42P01",
+  "position": "49",
+  "file": "parse_relation.c",
+  "line": "1452",
+  "routine": "parserOpenTable"
+}
+2025-08-29 06:22:17 [ERROR]: 创建增强版解析会话失败: select "id", "file_name", "parsing_result" from "document_parsing_logs" where "id" = $1 and "status" = $2 limit $3 - 关系 "document_parsing_logs" 不存在
+error: select "id", "file_name", "parsing_result" from "document_parsing_logs" where "id" = $1 and "status" = $2 limit $3 - 关系 "document_parsing_logs" 不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 114,
+  "name": "error",
+  "severity": "错误",
+  "code": "42P01",
+  "position": "49",
+  "file": "parse_relation.c",
+  "line": "1452",
+  "routine": "parserOpenTable"
+}
+2025-08-29 06:46:03 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:46:03 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:46:11 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'total_pages')"
+}
+2025-08-29 06:46:11 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'total_pages')
+TypeError: Cannot read properties of undefined (reading 'total_pages')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:375:56)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:46:11 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'total_pages')
+TypeError: Cannot read properties of undefined (reading 'total_pages')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:375:56)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:50:40 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:50:40 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:50:46 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'total_pages')"
+}
+2025-08-29 06:50:46 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'total_pages')
+TypeError: Cannot read properties of undefined (reading 'total_pages')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:375:56)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:50:46 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'total_pages')
+TypeError: Cannot read properties of undefined (reading 'total_pages')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:375:56)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:51:18 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:18 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:20 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:20 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:28 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'classifications')"
+}
+2025-08-29 06:51:28 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'classifications')
+TypeError: Cannot read properties of undefined (reading 'classifications')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:383:52)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:51:28 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'classifications')
+TypeError: Cannot read properties of undefined (reading 'classifications')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:383:52)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:51:41 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:41 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:51:49 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'awardId')"
+}
+2025-08-29 06:51:49 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'awardId')
+TypeError: Cannot read properties of undefined (reading 'awardId')
+    at EnhancedParsingPreviewService.savePendingAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:453:35)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:394:18)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:51:49 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'awardId')
+TypeError: Cannot read properties of undefined (reading 'awardId')
+    at EnhancedParsingPreviewService.savePendingAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:453:35)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:394:18)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:52:22 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:52:22 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:52:29 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'awardId')"
+}
+2025-08-29 06:52:29 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'awardId')
+TypeError: Cannot read properties of undefined (reading 'awardId')
+    at EnhancedParsingPreviewService.savePendingAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:461:35)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:402:18)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:52:29 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'awardId')
+TypeError: Cannot read properties of undefined (reading 'awardId')
+    at EnhancedParsingPreviewService.savePendingAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:461:35)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:402:18)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:52:46 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:52:46 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:52:52 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'leaveEntitlements')"
+}
+2025-08-29 06:52:52 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'leaveEntitlements')
+TypeError: Cannot read properties of undefined (reading 'leaveEntitlements')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:424:58)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:52:52 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'leaveEntitlements')
+TypeError: Cannot read properties of undefined (reading 'leaveEntitlements')
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:424:58)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:53:05 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:05 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:07 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:07 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:17 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:17 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:19 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:19 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:26 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'length')"
+}
+2025-08-29 06:53:26 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:582:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:432:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:53:26 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:582:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:432:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:53:40 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:40 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:43 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:43 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:53:51 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'length')"
+}
+2025-08-29 06:53:51 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:582:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:432:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:53:51 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:582:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:432:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:203:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:54:15 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:54:16 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:54:19 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:54:19 [ERROR]: Pipe 8000 is already in use
+2025-08-29 06:54:29 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'length')"
+}
+2025-08-29 06:54:29 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:591:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:441:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:212:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:54:29 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:591:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:441:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:212:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:55:35 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'length')"
+}
+2025-08-29 06:55:35 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:591:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:441:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:212:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 06:55:35 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingTable (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:591:41)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:441:20)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:212:14)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 08:50:33 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "parsingResult.awards is not iterable"
+}
+2025-08-29 08:50:33 [ERROR]: Enhanced PDF parsing failed for document 23: parsingResult.awards is not iterable
+TypeError: parsingResult.awards is not iterable
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:428:41)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at performActualPDFParsing (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:345:26)
+    at Timeout._onTimeout (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\documentController.ts:311:9)
+2025-08-29 08:56:15 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:03:34 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:06:46 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:07:13 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:07:34 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:08:07 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:08:16 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:20:20 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:22:24 [ERROR]: 创建增强版解析会话失败: Document with ID 1 not found or not completed
+Error: Document with ID 1 not found or not completed
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:197:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 09:22:24 [ERROR]: 创建增强版解析会话失败: Document with ID 1 not found or not completed
+Error: Document with ID 1 not found or not completed
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:197:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 09:31:15 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:32:24 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:33:01 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:33:28 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:33:51 [ERROR]: Pipe 8000 is already in use
+2025-08-29 09:41:55 [ERROR]: Pipe 8000 is already in use
+2025-08-29 10:35:10 [ERROR]: Failed to get enhanced parsing session for token 165cf771-f379-4c07-9f72-5805c9b73f3f: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1044:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:666:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-29 10:35:10 [ERROR]: Failed to get enhanced session stats: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1044:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:666:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-29 11:02:52 [ERROR]: Pipe 8000 is already in use
+2025-08-29 11:05:30 [ERROR]: Pipe 8000 is already in use
+2025-08-29 11:07:38 [ERROR]: 🚨 CRITICAL: No award data found for session_id 27
+2025-08-29 11:07:38 [ERROR]: This will cause mapToPendingEnhancedAward to fail with 'Cannot read properties of undefined'
+2025-08-29 11:07:38 [ERROR]: Failed to get enhanced session stats: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1075:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:697:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-29 11:07:39 [ERROR]: 🚨 CRITICAL: No award data found for session_id 27
+2025-08-29 11:07:39 [ERROR]: This will cause mapToPendingEnhancedAward to fail with 'Cannot read properties of undefined'
+2025-08-29 11:07:39 [ERROR]: Failed to get enhanced parsing session for token 4f22d54c-6ed4-42d9-95ba-f3554b88e714: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1075:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:697:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-29 11:07:39 [ERROR]: 🚨 CRITICAL: No award data found for session_id 27
+2025-08-29 11:07:39 [ERROR]: This will cause mapToPendingEnhancedAward to fail with 'Cannot read properties of undefined'
+2025-08-29 11:07:39 [ERROR]: Failed to get enhanced session stats: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1075:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:697:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-29 11:07:39 [ERROR]: 🚨 CRITICAL: No award data found for session_id 27
+2025-08-29 11:07:39 [ERROR]: This will cause mapToPendingEnhancedAward to fail with 'Cannot read properties of undefined'
+2025-08-29 11:07:39 [ERROR]: Failed to get enhanced parsing session for token 4f22d54c-6ed4-42d9-95ba-f3554b88e714: Cannot read properties of undefined (reading 'id')
+TypeError: Cannot read properties of undefined (reading 'id')
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1075:15)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:697:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-29 12:05:34 [ERROR]: Pipe 8000 is already in use
+2025-08-29 12:35:48 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "Cannot read properties of undefined (reading 'length')"
+}
+2025-08-29 12:35:48 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingClassification (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:518:60)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:409:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:213:28)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 12:35:48 [ERROR]: 创建增强版解析会话失败: Cannot read properties of undefined (reading 'length')
+TypeError: Cannot read properties of undefined (reading 'length')
+    at EnhancedParsingPreviewService.savePendingClassification (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:518:60)
+    at EnhancedParsingPreviewService.createParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:409:24)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewService.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:213:28)
+    at EnhancedParsingPreviewController.createSessionFromDocument (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 12:57:53 [ERROR]: Pipe 8000 is already in use
+2025-08-29 13:01:54 [ERROR]: Failed to create enhanced parsing session
+{
+  "error": "insert into \"pending_enhanced_classifications\" (\"confidence_score\", \"extracted_category\", \"extracted_grade\", \"extracted_hourly_rate\", \"extracted_id\", \"extracted_level\", \"extracted_title\", \"extracted_weekly_rate\", \"pay_components_count\", \"raw_text\", \"session_id\", \"source_context\", \"source_location\", \"status\") values (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, $9, $10, $11, $12) - 关系 \"pending_enhanced_classifications\" 的 \"extracted_category\" 字段不存在"
+}
+2025-08-29 13:01:54 [ERROR]: 创建增强版解析会话失败: insert into "pending_enhanced_classifications" ("confidence_score", "extracted_category", "extracted_grade", "extracted_hourly_rate", "extracted_id", "extracted_level", "extracted_title", "extracted_weekly_rate", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, $9, $10, $11, $12) - 关系 "pending_enhanced_classifications" 的 "extracted_category" 字段不存在
+error: insert into "pending_enhanced_classifications" ("confidence_score", "extracted_category", "extracted_grade", "extracted_hourly_rate", "extracted_id", "extracted_level", "extracted_title", "extracted_weekly_rate", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, $9, $10, $11, $12) - 关系 "pending_enhanced_classifications" 的 "extracted_category" 字段不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 157,
+  "name": "error",
+  "severity": "错误",
+  "code": "42703",
+  "position": "69",
+  "file": "parse_target.c",
+  "line": "1070",
+  "routine": "checkInsertTargets"
+}
+2025-08-29 13:01:54 [ERROR]: 创建增强版解析会话失败: insert into "pending_enhanced_classifications" ("confidence_score", "extracted_category", "extracted_grade", "extracted_hourly_rate", "extracted_id", "extracted_level", "extracted_title", "extracted_weekly_rate", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, $9, $10, $11, $12) - 关系 "pending_enhanced_classifications" 的 "extracted_category" 字段不存在
+error: insert into "pending_enhanced_classifications" ("confidence_score", "extracted_category", "extracted_grade", "extracted_hourly_rate", "extracted_id", "extracted_level", "extracted_title", "extracted_weekly_rate", "pay_components_count", "raw_text", "session_id", "source_context", "source_location", "status") values (DEFAULT, $1, $2, $3, $4, $5, $6, $7, $8, DEFAULT, $9, $10, $11, $12) - 关系 "pending_enhanced_classifications" 的 "extracted_category" 字段不存在
+    at Parser.parseErrorMessage (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:369:69)
+    at Parser.handlePacket (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:187:21)
+    at Parser.parse (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\parser.ts:102:30)
+    at Socket.<anonymous> (C:\Projects\FairWorkCommission\award-management-system\backend\node_modules\pg-protocol\src\index.ts:7:48)
+    at Socket.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:559:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+    at Socket.Readable.push (node:internal/streams/readable:390:5)
+    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)
+{
+  "length": 157,
+  "name": "error",
+  "severity": "错误",
+  "code": "42703",
+  "position": "69",
+  "file": "parse_target.c",
+  "line": "1070",
+  "routine": "checkInsertTargets"
+}
+2025-08-29 17:39:57 [ERROR]: Pipe 8000 is already in use
+2025-08-29 17:40:20 [ERROR]: Pipe 8000 is already in use
+2025-08-29 17:40:47 [ERROR]: Pipe 8000 is already in use
+2025-08-29 17:41:27 [ERROR]: Pipe 8000 is already in use
+2025-08-29 18:53:37 [ERROR]: 获取或创建增强版解析会话失败: 文档 29 的原始解析结果不完整，无法创建新的解析会话
+Error: 文档 29 的原始解析结果不完整，无法创建新的解析会话
+    at EnhancedParsingPreviewService.getOrCreateParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:254:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getOrCreateParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 18:53:37 [ERROR]: 获取或创建增强版解析会话失败: 文档 29 的原始解析结果不完整，无法创建新的解析会话
+Error: 文档 29 的原始解析结果不完整，无法创建新的解析会话
+    at EnhancedParsingPreviewService.getOrCreateParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:254:15)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getOrCreateParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:25:28)
+2025-08-29 19:06:17 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:06:44 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:06:58 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:07:40 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:43:26 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:43:39 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:43:51 [ERROR]: Pipe 8000 is already in use
+2025-08-29 19:47:03 [ERROR]: Pipe 8000 is already in use
+2025-08-29 20:22:38 [ERROR]: Failed to get enhanced parsing session for token b61bcb51-f61b-48a1-acdc-92ee3c0d7e05: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-29 20:22:38 [ERROR]: Failed to get enhanced session stats: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-29 20:22:38 [ERROR]: Failed to get enhanced parsing session for token b61bcb51-f61b-48a1-acdc-92ee3c0d7e05: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-29 20:22:38 [ERROR]: Failed to get enhanced session stats: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-30 06:43:13 [ERROR]: Failed to get enhanced session stats: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-30 06:43:14 [ERROR]: Failed to get enhanced parsing session for token b61bcb51-f61b-48a1-acdc-92ee3c0d7e05: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)
+2025-08-30 06:43:14 [ERROR]: Failed to get enhanced session stats: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSessionStats (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:391:23)
+2025-08-30 06:43:14 [ERROR]: Failed to get enhanced parsing session for token b61bcb51-f61b-48a1-acdc-92ee3c0d7e05: "[object Object]" is not valid JSON
+SyntaxError: "[object Object]" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at EnhancedParsingPreviewService.mapToPendingEnhancedAward (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:1114:28)
+    at EnhancedParsingPreviewService.getParsingSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\services\enhancedParsingPreviewService.ts:718:19)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at EnhancedParsingPreviewController.getSession (C:\Projects\FairWorkCommission\award-management-system\backend\src\controllers\enhancedParsingPreviewController.ts:101:22)

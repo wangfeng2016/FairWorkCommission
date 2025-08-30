@@ -9,19 +9,22 @@ import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import path from 'path';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 
 import { errorHandler, notFoundHandler } from './utils/errorHandlers';
 import { logger } from './utils/logger';
 import { connectDatabase } from './utils/database';
 import { validateEnvironment } from './utils/validation';
+import { notificationService } from './services/notificationService';
 
 // Import routes
 import awardRoutes from './controllers/awardController';
-import ruleRoutes from './controllers/ruleController';
+
 import employeeRoutes from './controllers/employeeController';
 import documentRoutes from './controllers/documentController';
 import healthRoutes from './controllers/healthController';
-import parsingPreviewRoutes from './routes/parsingPreview';
+import enhancedParsingPreviewRoutes from './routes/enhancedParsingPreview';
 
 // Load environment variables
 dotenv.config();
@@ -30,8 +33,22 @@ dotenv.config();
 validateEnvironment();
 
 const app = express();
-const PORT = process.env.PORT || 3001;
-const API_PREFIX = process.env.API_PREFIX || '/api/v1';
+const server = createServer(app);
+const io = new SocketIOServer(server, {
+  cors: {
+    origin: process.env["CORS_ORIGIN"] || 'http://localhost:3000',
+    methods: ['GET', 'POST']
+  }
+});
+
+const PORT = process.env["PORT"] || 3001;
+const API_PREFIX = process.env["API_PREFIX"] || '/api/v1';
+
+// Make io instance available globally for other modules
+app.set('io', io);
+
+// Initialize notification service
+notificationService.initialize(io);
 
 // Security middleware
 app.use(helmet({
@@ -47,8 +64,8 @@ app.use(helmet({
 
 // Rate limiting
 const limiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000'), // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100'), // limit each IP to 100 requests per windowMs
+  windowMs: parseInt(process.env["RATE_LIMIT_WINDOW_MS"] || '900000'), // 15 minutes
+  max: parseInt(process.env["RATE_LIMIT_MAX_REQUESTS"] || '100'), // limit each IP to 100 requests per windowMs
   message: {
     error: 'Too many requests from this IP, please try again later.'
   },
@@ -60,7 +77,7 @@ app.use(limiter);
 
 // CORS configuration
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: process.env["CORS_ORIGIN"] || 'http://localhost:3000',
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
@@ -70,7 +87,7 @@ app.use(cors({
 app.use(compression());
 
 // Logging middleware
-if (process.env.NODE_ENV !== 'test') {
+if (process.env["NODE_ENV"] !== 'test') {
   app.use(morgan('combined', {
     stream: {
       write: (message: string) => logger.info(message.trim())
@@ -90,10 +107,10 @@ app.use('/health', healthRoutes);
 
 // API routes
 app.use(`${API_PREFIX}/awards`, awardRoutes);
-app.use(`${API_PREFIX}/rules`, ruleRoutes);
+
 app.use(`${API_PREFIX}/employees`, employeeRoutes);
 app.use(`${API_PREFIX}/documents`, documentRoutes);
-app.use(`${API_PREFIX}/parsing-preview`, parsingPreviewRoutes);
+app.use(`${API_PREFIX}/enhanced-parsing-preview`, enhancedParsingPreviewRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -137,6 +154,26 @@ process.on('uncaughtException', (error) => {
   process.exit(1);
 });
 
+// WebSocket connection handling
+io.on('connection', (socket) => {
+  logger.info(`Client connected: ${socket.id}`);
+  
+  socket.on('disconnect', () => {
+    logger.info(`Client disconnected: ${socket.id}`);
+  });
+  
+  // Join document-specific rooms for targeted notifications
+  socket.on('join_document_room', (documentId: number) => {
+    socket.join(`document-${documentId}`);
+    logger.info(`Client ${socket.id} joined document room: ${documentId}`);
+  });
+  
+  socket.on('leave_document_room', (documentId: number) => {
+    socket.leave(`document-${documentId}`);
+    logger.info(`Client ${socket.id} left document room: ${documentId}`);
+  });
+});
+
 // Start server
 async function startServer() {
   try {
@@ -144,11 +181,12 @@ async function startServer() {
     await connectDatabase();
     logger.info('Database connection established');
 
-    // Start HTTP server
-    const server = app.listen(PORT, () => {
+    // Start HTTP server with Socket.IO
+    server.listen(PORT, () => {
       logger.info(`Award Management System API server running on port ${PORT}`);
-      logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
+      logger.info(`Environment: ${process.env["NODE_ENV"] || 'development'}`);
       logger.info(`API Base URL: http://localhost:${PORT}${API_PREFIX}`);
+      logger.info('WebSocket server initialized');
     });
 
     // Handle server errors

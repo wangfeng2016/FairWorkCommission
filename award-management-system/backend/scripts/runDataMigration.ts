@@ -119,7 +119,6 @@ async function main() {
     console.log('Current Status:');
     console.log(`  Awards: ${statusBefore.migratedAwards}/${statusBefore.totalAwards} migrated`);
     console.log(`  Classifications: ${statusBefore.migratedClassifications}/${statusBefore.totalClassifications} migrated`);
-    console.log(`  Rules: ${statusBefore.totalRules} total`);
     console.log(`  Pay Components: ${statusBefore.totalPayComponents} total`);
     console.log(`  Leave Entitlements: ${statusBefore.totalLeaveEntitlements} total\n`);
     
@@ -146,7 +145,6 @@ async function main() {
     console.log(`  Awards migrated: ${result.migratedAwards}`);
     console.log(`  Classifications migrated: ${result.migratedClassifications}`);
     console.log(`  Pay Components created: ${result.migratedPayComponents}`);
-    console.log(`  Rules processed: ${result.migratedRules}`);
     console.log(`  Leave Entitlements created: ${result.migratedLeaveEntitlements}`);
     console.log(`  Duration: ${duration.toFixed(2)} seconds\n`);
     

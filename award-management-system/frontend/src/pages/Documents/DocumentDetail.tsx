@@ -238,11 +238,7 @@ const DocumentDetail: React.FC = () => {
                 <Card size="small" title="Awards Found" />
               </Badge>
             </Col>
-            <Col xs={24} sm={8}>
-              <Badge count={document.data.parsing_result?.rules_extracted || 0} showZero>
-                <Card size="small" title="Rules Found" />
-              </Badge>
-            </Col>
+
             <Col xs={24} sm={8}>
               <Badge count={document.data.parsing_result?.classifications_found || 0} showZero>
                 <Card size="small" title="Classifications Found" />

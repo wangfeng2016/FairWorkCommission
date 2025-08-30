@@ -4,10 +4,10 @@
 import { Router } from 'express';
 import healthController from '../controllers/healthController';
 import awardController from '../controllers/awardController';
-import ruleController from '../controllers/ruleController';
+
 import employeeController from '../controllers/employeeController';
 import documentController from '../controllers/documentController';
-import parsingPreviewRoutes from './parsingPreview';
+
 import enhancedParsingPreviewRoutes from './enhancedParsingPreview';
 import { logger } from '../utils/logger';
 
@@ -21,10 +21,10 @@ router.use('/health', healthController);
 
 // API routes with version prefix
 router.use(`${API_VERSION}/awards`, awardController);
-router.use(`${API_VERSION}/rules`, ruleController);
+
 router.use(`${API_VERSION}/employees`, employeeController);
 router.use(`${API_VERSION}/documents`, documentController);
-router.use(`${API_VERSION}/parsing-preview`, parsingPreviewRoutes);
+
 router.use(`${API_VERSION}/enhanced-parsing-preview`, enhancedParsingPreviewRoutes);
 
 // API documentation route
@@ -32,7 +32,7 @@ router.get(`${API_VERSION}`, (req, res) => {
   res.json({
     name: 'Award Management System API',
     version: '1.0.0',
-    description: 'RESTful API for managing Fair Work Commission awards, rules, and employee data',
+    description: 'RESTful API for managing Fair Work Commission awards and employee data',
     endpoints: {
       health: {
         'GET /health': 'Basic health check',
@@ -43,21 +43,13 @@ router.get(`${API_VERSION}`, (req, res) => {
       },
       awards: {
         'GET /api/v1/awards': 'Get all awards (with pagination, filtering, sorting)',
-        'GET /api/v1/awards/:id': 'Get award by ID (with classifications and rules)',
+        'GET /api/v1/awards/:id': 'Get award by ID (with classifications)',
         'POST /api/v1/awards': 'Create new award',
         'PUT /api/v1/awards/:id': 'Update award',
         'DELETE /api/v1/awards/:id': 'Delete award',
         'GET /api/v1/awards/stats/overview': 'Get award statistics'
       },
-      rules: {
-        'GET /api/v1/rules': 'Get all rules (with pagination, filtering, sorting)',
-        'GET /api/v1/rules/:id': 'Get rule by ID (with conditions)',
-        'POST /api/v1/rules': 'Create new rule',
-        'PUT /api/v1/rules/:id': 'Update rule',
-        'DELETE /api/v1/rules/:id': 'Delete rule',
-        'GET /api/v1/rules/award/:awardId': 'Get rules by award ID',
-        'GET /api/v1/rules/stats/overview': 'Get rule statistics'
-      },
+
       employees: {
         'GET /api/v1/employees': 'Get all employees (with pagination, filtering, sorting)',
         'GET /api/v1/employees/:id': 'Get employee by ID (with classification and leave entitlements)',
@@ -103,7 +95,7 @@ logger.info('API routes registered:', {
   routes: {
     health: '/health/*',
     awards: `${API_VERSION}/awards/*`,
-    rules: `${API_VERSION}/rules/*`,
+
     employees: `${API_VERSION}/employees/*`,
     documents: `${API_VERSION}/documents/*`,
     'parsing-preview': `${API_VERSION}/parsing-preview/*`

@@ -16,7 +16,6 @@ export interface MigrationResult {
   migratedClassifications: number;
   migratedPayComponents: number;
   migratedLeaveEntitlements: number;
-  migratedRules: number;
   errors: string[];
   warnings: string[];
 }
@@ -46,7 +45,6 @@ export class DataMigrationTool {
       migratedClassifications: 0,
       migratedPayComponents: 0,
       migratedLeaveEntitlements: 0,
-      migratedRules: 0,
       errors: [],
       warnings: []
     };
@@ -66,12 +64,7 @@ export class DataMigrationTool {
       result.errors.push(...classificationResult.errors);
       result.warnings.push(...classificationResult.warnings);
       
-      // 3. 迁移Rules转换为PayComponents
-      const payComponentResult = await this.migrateRulesToPayComponents({ dryRun, batchSize, skipExisting, validateData });
-      result.migratedPayComponents = payComponentResult.migrated;
-      result.migratedRules = payComponentResult.rulesProcessed;
-      result.errors.push(...payComponentResult.errors);
-      result.warnings.push(...payComponentResult.warnings);
+      // 3. PayComponents 已通过增强版解析直接创建，无需迁移
       
       // 4. 创建默认的LeaveEntitlements
       const leaveResult = await this.createDefaultLeaveEntitlements({ dryRun, batchSize, skipExisting });
@@ -247,93 +240,7 @@ export class DataMigrationTool {
     return { migrated, errors, warnings };
   }
   
-  /**
-   * 将Rules迁移为PayComponents
-   */
-  private async migrateRulesToPayComponents(options: MigrationOptions): Promise<{
-    migrated: number;
-    rulesProcessed: number;
-    errors: string[];
-    warnings: string[];
-  }> {
-    const { dryRun, batchSize, skipExisting, validateData } = options;
-    const errors: string[] = [];
-    const warnings: string[] = [];
-    let migrated = 0;
-    let rulesProcessed = 0;
-    
-    try {
-      // 获取旧的rules数据
-      const oldRules = await db('rules')
-        .select('*')
-        .orderBy('id');
-      
-      logger.info(`Found ${oldRules.length} rules to convert to pay components`);
-      
-      for (let i = 0; i < oldRules.length; i += batchSize!) {
-        const batch = oldRules.slice(i, i + batchSize!);
-        
-        for (const oldRule of batch) {
-          try {
-            rulesProcessed++;
-            
-            // 检查是否已存在对应的PayComponent
-            if (skipExisting) {
-              const existing = await db('pay_components')
-                .where('component_id', `rule_${oldRule.id}`)
-                .first();
-              
-              if (existing) {
-                warnings.push(`Rule ${oldRule.id} already converted to pay component, skipping`);
-                continue;
-              }
-            }
-            
-            // 转换Rule为PayComponent
-            const payComponents = this.transformRuleToPayComponents(oldRule);
-            
-            for (const payComponent of payComponents) {
-              // 验证数据
-              if (validateData && !this.validatePayComponentData(payComponent)) {
-                errors.push(`Invalid pay component data converted from rule ${oldRule.id}`);
-                continue;
-              }
-              
-              if (!dryRun) {
-                // 插入新的PayComponent
-                await db('pay_components').insert({
-                  award_id: payComponent.awardId,
-                  component_id: payComponent.id,
-                  type: payComponent.type,
-                  name: payComponent.name,
-                  calculation_method: payComponent.calculation.method,
-                  calculation_value: payComponent.calculation.value,
-                  base_rate: payComponent.calculation.baseRate,
-                  conditions: JSON.stringify(payComponent.conditions),
-                  applicable_classifications: JSON.stringify(payComponent.applicableClassifications),
-                  confidence_score: payComponent.confidence_score,
-                  raw_text: payComponent.raw_text,
-                  extracted_from_page: payComponent.extracted_from_page,
-                  created_at: new Date(),
-                  updated_at: new Date()
-                });
-              }
-              
-              migrated++;
-            }
-            
-          } catch (error) {
-            errors.push(`Failed to convert rule ${oldRule.id} to pay component: ${error.message}`);
-          }
-        }
-      }
-      
-    } catch (error) {
-      errors.push(`Rules to pay components migration failed: ${error.message}`);
-    }
-    
-    return { migrated, rulesProcessed, errors, warnings };
-  }
+
   
   /**
    * 创建默认的LeaveEntitlements
@@ -437,36 +344,8 @@ export class DataMigrationTool {
     };
   }
   
-  /**
-   * 将Rule转换为PayComponents
-   */
-  private transformRuleToPayComponents(oldRule: any): ExtractedPayComponent[] {
-    const payComponents: ExtractedPayComponent[] = [];
-    
-    // 根据rule类型创建不同的PayComponent
-    const ruleType = this.determinePayComponentType(oldRule.rule_text || oldRule.description || '');
-    
-    const payComponent: ExtractedPayComponent = {
-      id: `rule_${oldRule.id}`,
-      type: ruleType,
-      name: oldRule.rule_text || oldRule.description || `Rule ${oldRule.id}`,
-      calculation: {
-        method: this.extractCalculationMethod(oldRule.rule_text || ''),
-        value: this.extractCalculationValue(oldRule.rule_text || ''),
-        baseRate: this.extractBaseRate(oldRule.rule_text || '')
-      },
-      conditions: this.extractConditions(oldRule.rule_text || ''),
-      applicableClassifications: ['all'], // 默认适用于所有分类
-      confidence_score: 0.6,
-      raw_text: oldRule.rule_text || oldRule.description || '',
-      extracted_from_page: oldRule.extracted_from_page || 1,
-      awardId: oldRule.award_id
-    };
-    
-    payComponents.push(payComponent);
-    
-    return payComponents;
-  }
+
+
   
   /**
    * 创建默认的休假权利
@@ -613,16 +492,14 @@ export class DataMigrationTool {
     migratedAwards: number;
     totalClassifications: number;
     migratedClassifications: number;
-    totalRules: number;
     totalPayComponents: number;
     totalLeaveEntitlements: number;
   }> {
-    const [awards, migratedAwards, classifications, migratedClassifications, rules, payComponents, leaveEntitlements] = await Promise.all([
+    const [awards, migratedAwards, classifications, migratedClassifications, payComponents, leaveEntitlements] = await Promise.all([
       db('awards').count('* as count').first(),
       db('awards').whereNotNull('confidence_score').count('* as count').first(),
       db('classifications').count('* as count').first(),
       db('classifications').whereNotNull('confidence_score').count('* as count').first(),
-      db('rules').count('* as count').first(),
       db('pay_components').count('* as count').first(),
       db('enhanced_leave_entitlements').count('* as count').first()
     ]);
@@ -632,7 +509,6 @@ export class DataMigrationTool {
       migratedAwards: migratedAwards?.count || 0,
       totalClassifications: classifications?.count || 0,
       migratedClassifications: migratedClassifications?.count || 0,
-      totalRules: rules?.count || 0,
       totalPayComponents: payComponents?.count || 0,
       totalLeaveEntitlements: leaveEntitlements?.count || 0
     };

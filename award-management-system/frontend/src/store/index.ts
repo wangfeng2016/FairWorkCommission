@@ -7,7 +7,6 @@ import { immer } from 'zustand/middleware/immer';
 import {
   Award,
   Classification,
-  Rule,
   Employee,
   DocumentParsingLog,
   UIState,
@@ -242,14 +241,12 @@ export const useAuthStore = create<AuthStore>()(
 interface DataCacheState {
   awards: Award[];
   classifications: Classification[];
-  rules: Rule[];
   employees: Employee[];
   documents: DocumentParsingLog[];
   systemStats: SystemStats | null;
   lastUpdated: {
     awards: number | null;
     classifications: number | null;
-    rules: number | null;
     employees: number | null;
     documents: number | null;
     systemStats: number | null;
@@ -268,10 +265,7 @@ interface DataCacheStore extends DataCacheState {
   updateClassification: (id: number, classification: Partial<Classification>) => void;
   removeClassification: (id: number) => void;
   
-  setRules: (rules: Rule[]) => void;
-  addRule: (rule: Rule) => void;
-  updateRule: (id: number, rule: Partial<Rule>) => void;
-  removeRule: (id: number) => void;
+
   
   setEmployees: (employees: Employee[]) => void;
   addEmployee: (employee: Employee) => void;
@@ -297,14 +291,12 @@ export const useDataCacheStore = create<DataCacheStore>()(
       // Initial state
       awards: [],
       classifications: [],
-      rules: [],
       employees: [],
       documents: [],
       systemStats: null,
       lastUpdated: {
         awards: null,
         classifications: null,
-        rules: null,
         employees: null,
         documents: null,
         systemStats: null
@@ -358,29 +350,7 @@ export const useDataCacheStore = create<DataCacheStore>()(
         state.lastUpdated.classifications = Date.now();
       }),
       
-      // Rules actions
-      setRules: (rules) => set((state) => {
-        state.rules = rules;
-        state.lastUpdated.rules = Date.now();
-      }),
-      
-      addRule: (rule) => set((state) => {
-        state.rules.push(rule);
-        state.lastUpdated.rules = Date.now();
-      }),
-      
-      updateRule: (id, rule) => set((state) => {
-        const index = state.rules.findIndex(r => r.id === id);
-        if (index !== -1) {
-          Object.assign(state.rules[index], rule);
-          state.lastUpdated.rules = Date.now();
-        }
-      }),
-      
-      removeRule: (id) => set((state) => {
-        state.rules = state.rules.filter(r => r.id !== id);
-        state.lastUpdated.rules = Date.now();
-      }),
+
       
       // Employees actions
       setEmployees: (employees) => set((state) => {
@@ -440,14 +410,12 @@ export const useDataCacheStore = create<DataCacheStore>()(
       clearCache: () => set((state) => {
         state.awards = [];
         state.classifications = [];
-        state.rules = [];
         state.employees = [];
         state.documents = [];
         state.systemStats = null;
         state.lastUpdated = {
           awards: null,
           classifications: null,
-          rules: null,
           employees: null,
           documents: null,
           systemStats: null
@@ -504,7 +472,7 @@ export const useToken = () => useAuthStore(state => state.token);
 // Data Cache Selectors
 export const useAwards = () => useDataCacheStore(state => state.awards);
 export const useClassifications = () => useDataCacheStore(state => state.classifications);
-export const useRules = () => useDataCacheStore(state => state.rules);
+
 export const useEmployees = () => useDataCacheStore(state => state.employees);
 export const useDocuments = () => useDataCacheStore(state => state.documents);
 export const useSystemStats = () => useDataCacheStore(state => state.systemStats);

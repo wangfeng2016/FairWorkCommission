@@ -2,12 +2,13 @@
 // 支持层次化数据结构的增强PDF解析服务
 // 按照Award->Classifications->PayComponents的层次结构解析
 
-import fs from 'fs';
-import path from 'path';
-import pdf from 'pdf-parse';
+import * as fs from 'fs';
+import * as path from 'path';
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const pdf = require('pdf-parse');
 import { db } from '../utils/database';
 import { logger, logBusinessEvent } from '../utils/logger';
-import { parsingPreviewService } from './parsingPreviewService';
+import { enhancedParsingPreviewService } from './enhancedParsingPreviewService';
 import { PDFParsingError } from '../utils/errorHandlers';
 import { 
   PDFParsingResult, 
@@ -99,7 +100,8 @@ export class EnhancedPDFParsingService {
       return result;
       
     } catch (error) {
-      logger.error('Enhanced PDF parsing failed', { error: error.message, documentId });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.error('Enhanced PDF parsing failed', { error: errorMessage, documentId });
       throw error;
     }
   }
@@ -259,7 +261,7 @@ export class EnhancedPDFParsingService {
       payComponents: [], // 将在后续步骤中填充
       confidence_score: this.calculateClassificationConfidence(cells),
       extracted_from_page: pageNumber,
-      raw_text: cells.map(c => c.value).join(' | ')
+      raw_text: cells.map((c: any) => c.value).join(' | ')
     };
     
     return classification;
@@ -358,7 +360,7 @@ export class EnhancedPDFParsingService {
     }
     
     // 解析工作条件
-    const conditions = ConditionParser.parseWorkConditions(cells.map(c => c.value).join(' '));
+    const conditions = ConditionParser.parseWorkConditions(cells.map((c: any) => c.value).join(' '));
     
     const component: ExtractedPayComponent = {
       id: `penalty_${conditionType}_${Date.now()}`,
@@ -373,7 +375,7 @@ export class EnhancedPDFParsingService {
       applicableClassifications: [], // 适用于所有分类
       confidence_score: this.calculatePayComponentConfidence(cells),
       extracted_from_page: pageNumber,
-      raw_text: cells.map(c => c.value).join(' | ')
+      raw_text: cells.map((c: any) => c.value).join(' | ')
     };
     
     return component;
@@ -434,7 +436,7 @@ export class EnhancedPDFParsingService {
       applicableClassifications: [], // 适用于所有分类
       confidence_score: this.calculatePayComponentConfidence(cells),
       extracted_from_page: pageNumber,
-      raw_text: cells.map(c => c.value).join(' | ')
+      raw_text: cells.map((c: any) => c.value).join(' | ')
     };
     
     return component;
@@ -552,7 +554,7 @@ export class EnhancedPDFParsingService {
       type: leaveType,
       entitlementHours,
       accrualRate,
-      conditions: cells.map(c => c.value).join(' '),
+      conditions: cells.map((c: any) => c.value).join(' '),
       applicableClassifications: [], // 适用于所有分类
       confidence_score: 0.8
     };
@@ -699,8 +701,8 @@ export class EnhancedPDFParsingService {
     try {
       logger.info('Saving enhanced parsing results to database');
       
-      // 创建解析会话
-      const sessionToken = await parsingPreviewService.createParsingSession({
+      // 创建增强版解析会话
+      const sessionToken = await enhancedParsingPreviewService.createParsingSession({
         award: result.award,
         tables: result.tables,
         confidence_score: result.confidence_score,
@@ -721,7 +723,8 @@ export class EnhancedPDFParsingService {
       return sessionToken;
       
     } catch (error) {
-      logger.error('Failed to save enhanced parsing results', { error: error.message });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      logger.error('Failed to save enhanced parsing results', { error: errorMessage });
       throw error;
     }
   }
@@ -745,7 +748,8 @@ export class EnhancedPDFParsingService {
       });
       
     } catch (dbError) {
-      logger.error('Failed to update parsing failure status', { dbError: dbError.message });
+      const dbErrorMessage = dbError instanceof Error ? dbError.message : String(dbError);
+      logger.error('Failed to update parsing failure status', { dbError: dbErrorMessage });
     }
   }
 }

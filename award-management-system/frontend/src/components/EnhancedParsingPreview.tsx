@@ -77,7 +77,7 @@ import { useEnhancedParsing, useConfidenceAnalysis } from '../hooks/useEnhancedP
 // ============================================================================
 
 interface EnhancedParsingPreviewProps {
-  sessionId: number;
+  sessionToken: string;
   onConfirm?: (result: any) => void;
   onCancel?: () => void;
   showActions?: boolean;
@@ -474,7 +474,7 @@ function ClassificationList({ classifications, onUpdate, onStatusChange, readOnl
 // ============================================================================
 
 export default function EnhancedParsingPreview({
-  sessionId,
+  sessionToken,
   onConfirm,
   onCancel,
   showActions = true,
@@ -510,8 +510,8 @@ export default function EnhancedParsingPreview({
 
   // Load session data on mount
   useEffect(() => {
-    loadSessionData(sessionId);
-  }, [sessionId, loadSessionData]);
+    loadSessionData(sessionToken);
+  }, [sessionToken, loadSessionData]);
 
   // Filter data based on current filters
   const filteredData = useMemo(() => {

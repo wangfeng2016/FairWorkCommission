@@ -1,20 +1,27 @@
 // API Service Layer
 // 遵循Linux之父的设计哲学：简洁的API抽象，统一的错误处理
 
+/// <reference types="vite/client" />
+
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from 'axios';
+
+// 扩展 Axios 配置接口以包含 metadata
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    metadata?: {
+      startTime: number;
+    };
+  }
+}
 import {
   ApiResponse,
   PaginatedResponse,
   ErrorResponse,
   Award,
-  Classification,
-  Rule,
   Employee,
   DocumentParsingLog,
   QueryParams,
   AwardFormData,
-  ClassificationFormData,
-  RuleFormData,
   EmployeeFormData,
   DocumentUploadFormData,
   SystemStats
@@ -24,7 +31,7 @@ import {
 // API Configuration
 // ============================================================================
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 const API_TIMEOUT = 30000; // 30 seconds
 
 // Create axios instance with default configuration
@@ -234,97 +241,7 @@ export const awardsApi = {
   }
 };
 
-// ============================================================================
-// Rules API
-// ============================================================================
 
-export const rulesApi = {
-  /**
-   * Get all rules with pagination and filtering
-   */
-  async getAll(params: QueryParams = {}): Promise<PaginatedResponse<Rule>> {
-    try {
-      const queryString = buildQueryString(params);
-      const response = await apiClient.get(`/api/v1/rules?${queryString}`);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Get rule by ID
-   */
-  async getById(id: number): Promise<ApiResponse<Rule>> {
-    try {
-      const response = await apiClient.get(`/api/v1/rules/${id}`);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Get rules by award ID
-   */
-  async getByAwardId(awardId: number, params: QueryParams = {}): Promise<PaginatedResponse<Rule>> {
-    try {
-      const queryString = buildQueryString(params);
-      const response = await apiClient.get(`/api/v1/rules/award/${awardId}?${queryString}`);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Create new rule
-   */
-  async create(data: RuleFormData): Promise<ApiResponse<Rule>> {
-    try {
-      const response = await apiClient.post('/api/v1/rules', data);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Update rule
-   */
-  async update(id: number, data: Partial<RuleFormData>): Promise<ApiResponse<Rule>> {
-    try {
-      const response = await apiClient.put(`/api/v1/rules/${id}`, data);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Delete rule
-   */
-  async delete(id: number): Promise<ApiResponse> {
-    try {
-      const response = await apiClient.delete(`/api/v1/rules/${id}`);
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  },
-  
-  /**
-   * Get rule statistics
-   */
-  async getStats(): Promise<ApiResponse> {
-    try {
-      const response = await apiClient.get('/api/v1/rules/stats/overview');
-      return handleResponse(response);
-    } catch (error) {
-      return handleError(error as AxiosError<ErrorResponse>);
-    }
-  }
-};
 
 // ============================================================================
 // Employees API
@@ -518,9 +435,8 @@ export const systemApi = {
    */
   async getStats(): Promise<ApiResponse<SystemStats>> {
     try {
-      const [awardsStats, rulesStats, employeesStats, documentsStats] = await Promise.all([
+      const [awardsStats, employeesStats, documentsStats] = await Promise.all([
         awardsApi.getStats(),
-        rulesApi.getStats(),
         employeesApi.getStats(),
         documentsApi.getStats()
       ]);
@@ -529,7 +445,6 @@ export const systemApi = {
         success: true,
         data: {
           awards: awardsStats.data,
-          rules: rulesStats.data,
           employees: employeesStats.data,
           documents: documentsStats.data
         },
@@ -550,7 +465,6 @@ export { apiClient };
 export default {
   health: healthApi,
   awards: awardsApi,
-  rules: rulesApi,
   employees: employeesApi,
   documents: documentsApi,
   system: systemApi

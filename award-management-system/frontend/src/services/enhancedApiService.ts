@@ -20,7 +20,7 @@ import {
 } from '../types/enhanced';
 
 // API Base Configuration
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:3001/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -70,7 +70,7 @@ class EnhancedPDFParsingService {
     options?: {
       extractTables?: boolean;
       confidenceThreshold?: number;
-      enableRuleEngine?: boolean;
+
     }
   ): Promise<EnhancedPDFParsingResult> {
     const formData = new FormData();
@@ -110,21 +110,20 @@ class EnhancedPDFParsingService {
 
 class EnhancedParsingPreviewService {
   /**
-   * 基于现有文档创建增强版解析会话
+   * 获取或创建增强版解析会话
    */
-  static async createSessionFromDocument(documentId: number): Promise<{
+  static async getOrCreateParsingSession(documentId: number): Promise<{
     sessionToken: string;
     message: string;
   }> {
     const response: AxiosResponse<EnhancedApiResponse<{ sessionToken: string; message: string }>> = 
-      await apiClient.post(`/v1/enhanced-parsing-preview/sessions/from-document/${documentId}`);
+      await apiClient.post(`/api/v1/enhanced-parsing-preview/sessions/from-document/${documentId}`);
 
     return response.data.data;
   }
 
   /**
    * Create a new parsing session
-   */
   static async createParsingSession(
     documentId: number,
     parsingResult: EnhancedPDFParsingResult
@@ -137,12 +136,13 @@ class EnhancedParsingPreviewService {
 
     return response.data.data;
   }
+   */
 
   /**
    * Get parsing session data
    */
   static async getParsingSession(
-    sessionId: number,
+    sessionToken: string,
     options?: {
       includeRawText?: boolean;
       filters?: EnhancedFilterOptions;
@@ -161,7 +161,7 @@ class EnhancedParsingPreviewService {
     }
 
     const response: AxiosResponse<EnhancedApiResponse<EnhancedSessionData>> = 
-      await apiClient.get(`/v1/enhanced-parsing-preview/sessions/${sessionId}?${params.toString()}`);
+      await apiClient.get(`/api/v1/enhanced-parsing-preview/sessions/${sessionToken}?${params.toString()}`);
 
     return response.data.data;
   }
@@ -170,13 +170,13 @@ class EnhancedParsingPreviewService {
    * Update a pending item
    */
   static async updatePendingItem(
-    sessionId: number,
+    sessionToken: string,
     itemType: 'award' | 'classification' | 'payComponent' | 'leaveEntitlement' | 'table',
     itemId: number,
     updates: any
   ): Promise<void> {
     await apiClient.put(
-      `/v1/enhanced-parsing-preview/sessions/${sessionId}/items/${itemType}/${itemId}`,
+      `/api/v1/enhanced-parsing-preview/sessions/${sessionToken}/items/${itemType}/${itemId}`,
       updates
     );
   }
@@ -185,7 +185,7 @@ class EnhancedParsingPreviewService {
    * Perform batch operations on pending items
    */
   static async batchOperation(
-    sessionId: number,
+    sessionToken: string,
     operation: EnhancedBatchOperation
   ): Promise<{
     processed: number;
@@ -194,7 +194,7 @@ class EnhancedParsingPreviewService {
     errors: string[];
   }> {
     const response = await apiClient.post(
-      `/v1/enhanced-parsing-preview/sessions/${sessionId}/batch`,
+      `/api/v1/enhanced-parsing-preview/sessions/${sessionToken}/batch`,
       operation
     );
 
@@ -205,14 +205,14 @@ class EnhancedParsingPreviewService {
    * Confirm parsing session and save to database
    */
   static async confirmParsingSession(
-    sessionId: number,
+    sessionToken: string,
     options?: {
       autoConfirmHighConfidence?: boolean;
       confidenceThreshold?: number;
     }
   ): Promise<EnhancedConfirmationResult> {
     const response: AxiosResponse<EnhancedApiResponse<EnhancedConfirmationResult>> = 
-      await apiClient.post(`/v1/enhanced-parsing-preview/sessions/${sessionId}/confirm`, options || {});
+      await apiClient.post(`/api/v1/enhanced-parsing-preview/sessions/${sessionToken}/confirm`, options || {});
 
     return response.data.data;
   }
@@ -220,16 +220,16 @@ class EnhancedParsingPreviewService {
   /**
    * Cancel parsing session
    */
-  static async cancelParsingSession(sessionId: number): Promise<void> {
-    await apiClient.post(`/v1/enhanced-parsing-preview/sessions/${sessionId}/cancel`);
+  static async cancelParsingSession(sessionToken: string): Promise<void> {
+    await apiClient.post(`/api/v1/enhanced-parsing-preview/sessions/${sessionToken}/cancel`);
   }
 
   /**
    * Get session statistics
    */
-  static async getSessionStats(sessionId: number): Promise<EnhancedSessionStats> {
+  static async getSessionStats(sessionToken: string): Promise<EnhancedSessionStats> {
     const response: AxiosResponse<EnhancedApiResponse<EnhancedSessionStats>> = 
-      await apiClient.get(`/v1/enhanced-parsing-preview/sessions/${sessionId}/stats`);
+      await apiClient.get(`/api/v1/enhanced-parsing-preview/sessions/${sessionToken}/stats`);
 
     return response.data.data;
   }
@@ -593,63 +593,7 @@ class EnhancedTableService {
   }
 }
 
-// ============================================================================
-// Enhanced Payroll Rule Engine Service
-// ============================================================================
 
-class EnhancedPayrollRuleEngineService {
-  /**
-   * Calculate payroll for an employee
-   */
-  static async calculatePayroll(
-    awardId: number,
-    employeeData: {
-      classificationId: string;
-      workPeriods: {
-        startTime: string;
-        endTime: string;
-        date: string;
-        breakMinutes?: number;
-      }[];
-      baseRate?: number;
-    }
-  ): Promise<{
-    totalPay: number;
-    breakdown: {
-      basePay: number;
-      penalties: { name: string; amount: number; }[];
-      allowances: { name: string; amount: number; }[];
-    };
-    calculations: any[];
-  }> {
-    const response = await apiClient.post(
-      `/enhanced/awards/${awardId}/calculate-payroll`,
-      employeeData
-    );
-    return response.data.data;
-  }
-
-  /**
-   * Test rule engine with sample data
-   */
-  static async testRuleEngine(
-    awardId: number,
-    testScenarios: any[]
-  ): Promise<{
-    results: any[];
-    summary: {
-      totalScenarios: number;
-      successful: number;
-      failed: number;
-    };
-  }> {
-    const response = await apiClient.post(
-      `/enhanced/awards/${awardId}/test-rules`,
-      { scenarios: testScenarios }
-    );
-    return response.data.data;
-  }
-}
 
 // ============================================================================
 // Enhanced Data Migration Service
@@ -664,7 +608,6 @@ class EnhancedDataMigrationService {
     oldDataCount: {
       awards: number;
       classifications: number;
-      rules: number;
     };
     newDataCount: {
       awards: number;
@@ -727,7 +670,7 @@ export {
   EnhancedPayComponentService,
   EnhancedLeaveEntitlementService,
   EnhancedTableService,
-  EnhancedPayrollRuleEngineService,
+
   EnhancedDataMigrationService,
 };
 
@@ -740,6 +683,6 @@ export default {
   PayComponent: EnhancedPayComponentService,
   LeaveEntitlement: EnhancedLeaveEntitlementService,
   Table: EnhancedTableService,
-  PayrollRuleEngine: EnhancedPayrollRuleEngineService,
+
   DataMigration: EnhancedDataMigrationService,
 };

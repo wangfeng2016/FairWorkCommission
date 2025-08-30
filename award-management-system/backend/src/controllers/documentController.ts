@@ -2,9 +2,9 @@
 // 遵循Linux之父的设计哲学：简洁的文档处理，明确的上传和解析流程
 
 import { Router, Request, Response } from 'express';
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
+import multer = require('multer');
+import * as path from 'path';
+import * as fs from 'fs';
 import { db } from '../utils/database';
 import { logger, logBusinessEvent } from '../utils/logger';
 import {
@@ -131,15 +131,15 @@ router.post('/upload', upload.single('document'), asyncHandler(async (req: Reque
 
 // Get all document parsing logs
 router.get('/logs', asyncHandler(async (req: Request, res: Response) => {
-  const page = parseInt(req.query.page as string) || 1;
-  const limit = Math.min(parseInt(req.query.limit as string) || 10, 100);
+  const page = parseInt(req.query['page'] as string) || 1;
+  const limit = Math.min(parseInt(req.query['limit'] as string) || 10, 100);
   const offset = (page - 1) * limit;
   
-  const status = req.query.status as string;
-  const awardId = req.query.award_id as string;
-  const search = req.query.search as string;
-  const sortBy = req.query.sortBy as string || 'uploaded_at';
-  const sortOrder = req.query.sortOrder as string || 'desc';
+  const status = req.query['status'] as string;
+  const awardId = req.query['award_id'] as string;
+  const search = req.query['search'] as string;
+  const sortBy = req.query['sortBy'] as string || 'uploaded_at';
+  const sortOrder = req.query['sortOrder'] as string || 'desc';
   
   try {
     let query = db('document_parsing_log')
@@ -202,7 +202,7 @@ router.get('/logs', asyncHandler(async (req: Request, res: Response) => {
       return log;
     });
     
-    const total = parseInt(countResult?.total || '0');
+    const total = parseInt(String(countResult?.['total'] || '0'));
     
     logBusinessEvent('document_logs_retrieved', {
       total,
@@ -311,8 +311,8 @@ router.post('/parse/:id', asyncHandler(async (req: Request, res: Response) => {
         await performActualPDFParsing(parseInt(id), result.file_path);
       } catch (error) {
         logger.error(`Failed to parse document ${id}:`, error);
-        const { pdfParsingService } = await import('../services/pdfParsingService');
-        await pdfParsingService.handleParsingFailure(parseInt(id), error instanceof Error ? error : new Error('Unknown parsing error'));
+        const { enhancedPdfParsingService } = await import('../services/enhancedPdfParsingService');
+        await enhancedPdfParsingService.handleParsingFailure(parseInt(id), error instanceof Error ? error : new Error('Unknown parsing error'));
       }
     }, 1000);
     
@@ -331,30 +331,73 @@ router.post('/parse/:id', asyncHandler(async (req: Request, res: Response) => {
   }
 }));
 
-// Perform actual PDF parsing using the PDF parsing service
+// Perform actual PDF parsing using the enhanced PDF parsing service
 async function performActualPDFParsing(documentId: number, filePath: string): Promise<void> {
-  const { pdfParsingService } = await import('../services/pdfParsingService');
+  const { enhancedPdfParsingService } = await import('../services/enhancedPdfParsingService');
+  const { enhancedParsingPreviewService } = await import('../services/enhancedParsingPreviewService');
+  const { notificationService } = await import('../services/notificationService');
   
   try {
-    // Parse the PDF document
-    const parsingResult = await pdfParsingService.parsePDFDocument(filePath, documentId);
+    // Parse the PDF document using enhanced service
+    const parsingResult = await enhancedPdfParsingService.parsePDFDocument(filePath, documentId);
     
-    // Save the parsing results and get session token
-    const sessionToken = await pdfParsingService.saveParsingResults(parsingResult);
+    // Create parsing session using enhanced preview service
+    const sessionToken = await enhancedParsingPreviewService.createParsingSession(parsingResult, documentId);
+    
+    // Update document parsing log with completion status and session token
+    await db('document_parsing_log')
+      .where('id', documentId)
+      .update({
+        status: 'completed',
+        parsing_result: JSON.stringify({
+          sessionToken,
+          hasReviewableSession: true,
+          confidence_score: parsingResult.confidence_score,
+          awards_found: parsingResult.award ? 1 : 0,
+          classifications_found: parsingResult.award?.classifications?.length || 0,
+          pay_components_found: (parsingResult.award?.globalPayComponents?.length || 0) + 
+                               (parsingResult.award?.classifications?.reduce((sum, c) => sum + (c.payComponents?.length || 0), 0) || 0),
+          tables_found: parsingResult.tables?.length || 0
+        }),
+        parsed_at: new Date(),
+        updated_at: new Date()
+      });
+    
+    // Send WebSocket notification for parsing completion
+    notificationService.notifyDocumentParsingComplete({
+      documentId,
+      status: 'completed',
+      sessionToken,
+      metadata: {
+        awards_found: parsingResult.award ? 1 : 0,
+        classifications_found: parsingResult.award?.classifications?.length || 0,
+        processing_time: parsingResult.parsing_metadata?.parsing_duration_ms || 0
+      }
+    });
     
     logBusinessEvent('document_parsing_completed', {
       documentId,
       sessionToken,
       result: {
-        awards: parsingResult.extractedAwards.length,
-        rules: parsingResult.extractedRules.length,
-        classifications: parsingResult.extractedClassifications.length,
-        confidenceScore: parsingResult.confidenceScore
+        awards: parsingResult.award ? 1 : 0,
+        payComponents: (parsingResult.award?.globalPayComponents?.length || 0) + 
+                      (parsingResult.award?.classifications?.reduce((sum, c) => sum + (c.payComponents?.length || 0), 0) || 0),
+        classifications: parsingResult.award?.classifications?.length || 0,
+        tables: parsingResult.tables?.length || 0,
+        confidenceScore: parsingResult.confidence_score
       }
     });
   } catch (error) {
-    logger.error(`PDF parsing failed for document ${documentId}:`, error);
-    await pdfParsingService.handleParsingFailure(documentId, error instanceof Error ? error : new Error('Unknown parsing error'));
+    logger.error(`Enhanced PDF parsing failed for document ${documentId}:`, error);
+    await enhancedPdfParsingService.handleParsingFailure(documentId, error instanceof Error ? error : new Error('Unknown parsing error'));
+    
+    // Send WebSocket notification for parsing failure
+    const { notificationService } = await import('../services/notificationService');
+    notificationService.notifyDocumentParsingComplete({
+      documentId,
+      status: 'failed',
+      error: error instanceof Error ? error.message : 'Unknown parsing error'
+    });
   }
 }
 
@@ -420,12 +463,12 @@ router.get('/stats/overview', asyncHandler(async (req: Request, res: Response) =
     ]);
     
     const stats = {
-      total: parseInt(totalCount?.count || '0'),
+      total: parseInt(String(totalCount?.['count'] || '0')),
       byStatus: statusCounts.reduce((acc: any, item: any) => {
-        acc[item.status] = parseInt(item.count);
+        acc[item.status] = parseInt(String(item['count']));
         return acc;
       }, {}),
-      recentlyUploaded: parseInt(recentCount?.count || '0')
+      recentlyUploaded: parseInt(String(recentCount?.['count'] || '0'))
     };
     
     successResponse(res, stats, 'Document statistics retrieved successfully');
